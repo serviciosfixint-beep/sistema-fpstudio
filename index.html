@@ -1,0 +1,2006 @@
+<!DOCTYPE html>
+<!--
+  ESTUDIO AUDIOVISUAL · MARKETING — Frontend desacoplado (GitHub Pages + PWA)
+  Generado por construir.js a partir de Index/Styles/Dashboard/Script de Apps Script (versión 202612182101).
+  Los datos viajan a la API JSON de Apps Script (js/config.js → API_URL).
+-->
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="theme-color" content="#080B14" />
+  <title>Estudio · Plataforma Audiovisual & Marketing</title>
+  <base target="_top" />
+  <meta name="description" content="Plataforma de producción audiovisual y marketing" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="icon" type="image/png" sizes="192x192" href="iconos/icon-192.png" />
+  <link rel="apple-touch-icon" href="iconos/apple-touch-icon.png" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black" />
+  <meta name="apple-mobile-web-app-title" content="FP Studio" />
+
+  <!-- Tipografías -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet" />
+  <!-- Iconografía -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+
+  <!-- Movimiento: GSAP + ScrollTrigger (animaciones) y Lenis (desplazamiento suave), desde jsDelivr -->
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.1/dist/gsap.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.1/dist/ScrollTrigger.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/lenis@1.3.27/dist/lenis.min.js"></script>
+  <script>
+    /* Activa la capa de animación solo si GSAP cargó y el usuario no pidió "reducir movimiento".
+       Si el módulo MOTION no arranca en 3 s, se vuelve a las animaciones CSS (nada queda oculto). */
+    (function () {
+      try {
+        var reducir = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        if (!window.gsap || reducir) return;
+        var html = document.documentElement;
+        html.classList.add('gsap-on');
+        setTimeout(function () { if (!window.__MOTION_OK__) html.classList.remove('gsap-on'); }, 9000);
+      } catch (e) {}
+    })();
+  </script>
+
+  <!-- Sistema de estilos -->
+  <link rel="stylesheet" href="css/estilos.css?v=202612182101" />
+</head>
+<body>
+
+
+  <!-- ============================ LOADER ============================ -->
+  <div id="loader"><div class="ring"></div></div>
+
+  <!-- ============================ LANDING =========================== -->
+  <section id="landing" class="intro">
+    <!-- Fondo cinematográfico: carrusel o video + capas de efecto. Lo construye el motor HeroFX (Script.html)
+         según lo configurado en Configuración ▸ Efectos visuales. -->
+    <div class="hero" id="hero" aria-hidden="true"></div>
+
+    <!-- Barra superior pública -->
+    <nav class="lnav">
+      <div class="brandmark">
+        <span class="play" id="landingLogo"><i class="fa-solid fa-play"></i></span>
+        <div>
+          <b id="landingNombre">ESTUDIO</b>
+          <span>Audiovisual · Marketing</span>
+        </div>
+      </div>
+      <div class="pills">
+        <span class="timecode" id="tcClock">00:00:00:00</span>
+        <span class="timecode"><i class="fa-solid fa-circle" style="color:var(--key);font-size:.5rem"></i>&nbsp; REC</span>
+      </div>
+    </nav>
+
+    <!-- Bloque principal: mensaje + tarjeta de acceso -->
+    <div class="hero-wrap">
+      <div class="lead-col">
+        <div class="eyebrow"><span class="rec"></span> Plataforma de producción & reportes</div>
+        <h1 class="hero-title">Tu marca, <em>en cada cuadro</em>.</h1>
+        <p class="hero-sub">
+          Coordinamos grabación, diseño y publicación en un solo lugar. Asignaciones,
+          avances de cada post y métricas de tus campañas — siempre a un clic.
+        </p>
+        <div class="hero-stats">
+          <div class="s"><b id="stProd" data-count="+120">+120</b><span>Producciones</span></div>
+          <div class="s"><b id="stMarcas" data-count="35">35</b><span>Marcas activas</span></div>
+          <div class="s"><b id="stEntregas" data-count="98%">98%</b><span>A tiempo</span></div>
+        </div>
+      </div>
+
+      <!-- Tarjeta de acceso estilo claqueta -->
+      <div class="login">
+        <!-- Claqueta: el brazo superior "golpea" al cargar y al pulsar Entrar -->
+        <div class="clap" id="clap"><span class="clap-arm"></span><span class="clap-base"></span></div>
+        <div class="body">
+          <div class="login-brand" id="loginBrand" style="display:none">
+            <span class="login-logo" id="loginLogo"></span>
+            <b id="loginNombre"></b>
+          </div>
+          <div class="login-licencia" id="loginLicencia" style="display:none"></div>
+          <h2>Acceso a la plataforma</h2>
+          <p class="lead">Ingresa con las credenciales que te entregó el estudio.</p>
+
+          <div class="field">
+            <label for="usuario">Usuario o correo</label>
+            <div class="inp">
+              <i class="fa-solid fa-user"></i>
+              <input id="usuario" type="text" autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="tu.correo@empresa.com" />
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="password">Contraseña</label>
+            <div class="inp">
+              <i class="fa-solid fa-lock"></i>
+              <input id="password" type="password" autocomplete="current-password" placeholder="••••••••" />
+              <button type="button" class="toggle" id="togglePass" title="Mostrar/ocultar">
+                <i class="fa-solid fa-eye"></i>
+              </button>
+            </div>
+          </div>
+
+          <div class="err" id="loginErr"></div>
+
+          <button class="btn-login" id="btnLogin">
+            <i class="fa-solid fa-clapperboard"></i> Entrar
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Indicadores del carrusel (cada indicador muestra el avance de la imagen actual) -->
+    <div class="dots" id="heroDots" role="tablist" aria-label="Imágenes del carrusel"></div>
+  </section>
+
+  <!-- ============================== APP ============================= -->
+  <!-- El panel interno (sidebar + vistas) se define en Dashboard.html -->
+  <div id="app">
+    <!--
+  ESTUDIO AUDIOVISUAL · MARKETING — Web App (Google Apps Script)
+  --------------------------------------------------------------
+  Dashboard.html · Estructura del panel interno (sidebar + vistas + modales).
+  Todas las vistas y enlaces existen en el DOM; Script.html los muestra/oculta
+  según el rol del usuario y rellena su contenido. Las clases provienen de Styles.html.
+-->
+<div class="layout">
+
+  <!-- ============================== SIDEBAR ============================== -->
+  <aside class="sidebar" id="sidebar">
+    <div class="brand">
+      <span class="play" id="brandLogo"><i class="fa-solid fa-play"></i></span>
+      <div><b id="brandNombre">ESTUDIO</b><span>Panel interno</span></div>
+    </div>
+    <div class="brand-licencia" id="brandLicencia" style="display:none"></div>
+
+    <nav id="navMenu">
+      <a class="navlink" data-view="vistaResumen" data-roles="Administrador,SuperAdmin,Coordinador,Diseñador,Contabilidad,Cliente">
+        <i class="fa-solid fa-gauge-high"></i> Resumen
+      </a>
+      <!-- Módulos de área: los administradores ven todas; el resto del equipo solo la suya (data-area) -->
+      <div class="navgroup" id="grpAreas" data-roles="Administrador,SuperAdmin,Coordinador,Diseñador,Contabilidad">
+        <button type="button" class="navlink navgroup-toggle" data-roles="Administrador,SuperAdmin,Coordinador,Diseñador,Contabilidad">
+          <i class="fa-solid fa-sitemap"></i> <span id="lblAreas">Áreas</span>
+          <i class="fa-solid fa-chevron-down navgroup-caret"></i>
+        </button>
+        <div class="navsub">
+          <a class="navlink navsub-item" data-view="area:Administración" data-area="Administración" data-roles="Administrador,SuperAdmin">
+            <i class="fa-solid fa-building-shield"></i> Administración
+          </a>
+          <a class="navlink navsub-item" data-view="area:Contabilidad" data-area="Contabilidad" data-roles="Administrador,SuperAdmin,Contabilidad">
+            <i class="fa-solid fa-calculator"></i> Contabilidad
+          </a>
+          <a class="navlink navsub-item" data-view="area:Pre-Producción" data-area="Pre-Producción" data-roles="Administrador,SuperAdmin,Coordinador,Diseñador">
+            <i class="fa-solid fa-video"></i> Pre-Producción
+          </a>
+          <a class="navlink navsub-item" data-view="area:Post-Producción" data-area="Post-Producción" data-roles="Administrador,SuperAdmin,Coordinador,Diseñador">
+            <i class="fa-solid fa-film"></i> Post-Producción
+          </a>
+          <a class="navlink navsub-item" data-view="area:Marketing y Social Media" data-area="Marketing y Social Media" data-roles="Administrador,SuperAdmin,Coordinador,Diseñador">
+            <i class="fa-solid fa-bullhorn"></i> Marketing y Social Media
+          </a>
+        </div>
+      </div>
+      <!-- Contabilidad no usa el grupo Producciones: sus actividades internas van como enlace propio -->
+      <a class="navlink" data-view="vistaMisActividades" data-roles="Contabilidad">
+        <i class="fa-solid fa-list-check"></i> Mis Actividades
+        <span class="badge-n" id="nMisActConta" style="display:none">0</span>
+      </a>
+      <div class="navgroup" id="grpActividades" data-roles="Administrador,SuperAdmin,Coordinador,Diseñador,Cliente">
+        <button type="button" class="navlink navgroup-toggle" data-roles="Administrador,SuperAdmin,Coordinador,Diseñador,Cliente">
+          <i class="fa-solid fa-photo-film"></i> Producciones
+          <span class="badge-n badge-agg" id="nActGrupo" style="display:none">0</span>
+          <i class="fa-solid fa-chevron-down navgroup-caret"></i>
+        </button>
+        <div class="navsub">
+          <a class="navlink navsub-item" data-view="vistaPosts" data-roles="Administrador,SuperAdmin,Coordinador,Diseñador,Cliente">
+            <i class="fa-solid fa-photo-film"></i> <span data-label-cliente="Mis producciones" data-label-default="Producciones">Producciones</span>
+            <span class="nav-badges">
+              <span class="badge-n" id="nPostsPend" style="display:none" title="Pendientes">0</span>
+              <span class="badge-n badge-prog" id="nPostsProg" style="display:none" title="En progreso">0</span>
+            </span>
+          </a>
+          <a class="navlink navsub-item" data-view="vistaMisActividades" data-roles="Administrador,SuperAdmin,Coordinador,Diseñador">
+            <i class="fa-solid fa-list-check"></i> Mis Actividades
+            <span class="badge-n" id="nMisAct" style="display:none">0</span>
+          </a>
+          <a class="navlink navsub-item" data-view="vistaGrupales" data-roles="Administrador,SuperAdmin,Coordinador,Diseñador">
+            <i class="fa-solid fa-comments"></i> Actividades Grupales
+            <span class="nav-badges">
+              <span class="badge-n" id="nGrupales" style="display:none" title="Abiertas">0</span>
+              <span class="badge-n badge-nl" id="nGrupNoLeidos" style="display:none" title="Mensajes sin leer">0</span>
+            </span>
+          </a>
+          <a class="navlink navsub-item" data-view="vistaSolicitudes" data-roles="Administrador,SuperAdmin,Coordinador,Diseñador">
+            <i class="fa-solid fa-inbox"></i> Solicitudes
+            <span class="badge-n" id="nSolic" style="display:none">0</span>
+          </a>
+        </div>
+      </div>
+      <div class="navgroup" id="grpClientes" data-roles="Administrador,SuperAdmin,Coordinador">
+        <button type="button" class="navlink navgroup-toggle" data-roles="Administrador,SuperAdmin,Coordinador">
+          <i class="fa-solid fa-building"></i> Clientes
+          <i class="fa-solid fa-chevron-down navgroup-caret"></i>
+        </button>
+        <div class="navsub">
+          <a class="navlink navsub-item" data-view="vistaClientes" data-roles="Administrador,SuperAdmin,Coordinador">
+            <i class="fa-solid fa-building"></i> Clientes
+          </a>
+          <a class="navlink navsub-item" data-view="vistaAsignaciones" data-roles="Administrador,SuperAdmin,Coordinador">
+            <i class="fa-solid fa-diagram-project"></i> Asignaciones
+          </a>
+        </div>
+      </div>
+      <a class="navlink" data-view="vistaUsuarios" data-roles="Administrador,SuperAdmin">
+        <i class="fa-solid fa-users-gear"></i> Usuarios
+      </a>
+      <!-- Cliente: actividades que programa con el estudio (las ve su equipo asignado en el Cronograma de clientes) -->
+      <a class="navlink" data-view="vistaCliProg" data-roles="Cliente">
+        <i class="fa-solid fa-calendar-days"></i> Programaciones
+      </a>
+      <a class="navlink" data-view="vistaPerfil" data-roles="Administrador,SuperAdmin,Coordinador,Diseñador,Contabilidad,Cliente">
+        <i class="fa-solid fa-id-badge"></i> Mi perfil
+      </a>
+      <div class="navgroup" id="grpConfig" data-roles="Administrador,SuperAdmin">
+        <button type="button" class="navlink navgroup-toggle" data-roles="Administrador,SuperAdmin">
+          <i class="fa-solid fa-gear"></i> Configuración
+          <i class="fa-solid fa-chevron-down navgroup-caret"></i>
+        </button>
+        <div class="navsub">
+          <a class="navlink navsub-item" data-view="vistaConfiguracion" data-roles="Administrador,SuperAdmin">
+            <i class="fa-solid fa-building"></i> Empresa
+          </a>
+          <a class="navlink navsub-item" data-view="vistaInicio" data-roles="Administrador,SuperAdmin">
+            <i class="fa-solid fa-house"></i> Inicio
+          </a>
+          <a class="navlink navsub-item" data-view="vistaEfectos" data-roles="Administrador,SuperAdmin">
+            <i class="fa-solid fa-wand-magic-sparkles"></i> Efectos visuales
+          </a>
+        </div>
+      </div>
+      <div class="navgroup" id="grpContab" data-roles="Administrador,SuperAdmin,Contabilidad">
+        <button type="button" class="navlink navgroup-toggle" data-roles="Administrador,SuperAdmin,Contabilidad">
+          <i class="fa-solid fa-calculator"></i> Contabilidad
+          <i class="fa-solid fa-chevron-down navgroup-caret"></i>
+        </button>
+        <div class="navsub">
+          <a class="navlink navsub-item" data-view="vistaContProductos" data-roles="Administrador,SuperAdmin,Contabilidad">
+            <i class="fa-solid fa-box"></i> Productos y servicios
+          </a>
+          <a class="navlink navsub-item" data-view="vistaContCompras" data-roles="Administrador,SuperAdmin,Contabilidad">
+            <i class="fa-solid fa-cart-shopping"></i> Compras
+          </a>
+          <a class="navlink navsub-item" data-view="vistaContGastos" data-roles="Administrador,SuperAdmin,Contabilidad">
+            <i class="fa-solid fa-receipt"></i> Gastos
+          </a>
+          <a class="navlink navsub-item" data-view="vistaContFacturas" data-roles="Administrador,SuperAdmin,Contabilidad">
+            <i class="fa-solid fa-file-invoice-dollar"></i> Facturación
+          </a>
+          <a class="navlink navsub-item" data-view="vistaContCalculos" data-roles="Administrador,SuperAdmin,Contabilidad">
+            <i class="fa-solid fa-chart-line"></i> Cálculos Contables
+          </a>
+        </div>
+      </div>
+      <a class="navlink hide" data-view="vistaAlmacen" id="navAlmacen" data-roles="Administrador,SuperAdmin,Coordinador,Diseñador,Contabilidad">
+        <i class="fa-solid fa-hard-drive"></i> Almacenamiento
+        <span class="badge-n" id="nAlmacen" style="display:none" title="Unidades en estado crítico">0</span>
+      </a>
+      <a class="navlink" data-view="vistaRH" data-roles="Administrador,SuperAdmin">
+        <i class="fa-solid fa-users-gear"></i> Recursos Humanos
+      </a>
+      <a class="navlink navlink-super" data-view="vistaSuperAdmin" data-roles="SuperAdmin">
+        <i class="fa-solid fa-shield-halved"></i> SuperAdmin
+        <span class="badge-super">PRO</span>
+      </a>
+    </nav>
+
+    <div class="spacer"></div>
+
+    <div class="userbox">
+      <div class="who">
+        <div class="avatar" id="uAvatar">·</div>
+        <div>
+          <b id="uNombre">—</b>
+          <span id="uRol">—</span>
+        </div>
+      </div>
+      <button class="btn btn-ghost btn-logout" id="btnLogout" style="width:100%;margin-top:12px;justify-content:center">
+        <i class="fa-solid fa-right-from-bracket"></i> Cerrar sesión
+      </button>
+    </div>
+  </aside>
+
+  <!-- velo para cerrar el menú en móvil -->
+  <div class="scrim" id="scrim"></div>
+
+  <!-- =============================== MAIN =============================== -->
+  <main class="main">
+    <header class="topbar">
+      <div style="display:flex;align-items:center;gap:14px">
+        <button class="hburger" id="hburger" title="Menú"><i class="fa-solid fa-bars"></i></button>
+        <div>
+          <h1 id="viewTitle">Resumen</h1>
+          <p class="sub" id="viewSub">Vista general de la operación</p>
+        </div>
+      </div>
+      <div class="live" id="liveSync" title="La información se actualiza sola"><i></i> <span id="liveTxt">EN VIVO · sincronizando</span></div>
+    </header>
+
+    <div class="content">
+
+      <!-- ----------------------------- RESUMEN ----------------------------- -->
+      <!-- Dashboard por rol: saludo, KPIs y widgets de los módulos a los que el usuario tiene acceso.
+           Todo lo pinta Script.html (pintarDashboard) a partir de cargarPanel / resumenModulos. -->
+      <section class="view show" id="vistaResumen">
+        <div class="dash-hero" id="dashHero"></div>
+        <div class="kpis" id="kpis"><!-- KPIs inyectados por JS --></div>
+        <div class="dash-grid" id="dashGrid"><!-- widgets inyectados por JS --></div>
+        <div class="sec-head">
+          <h2>Actividad reciente</h2>
+          <span class="muted" id="resumenHint">Últimas producciones actualizadas</span>
+        </div>
+        <div class="grid" id="resumenCards"><!-- tarjetas recientes --></div>
+      </section>
+
+      <!-- --------------------------- MÓDULO DE ÁREA ------------------------- -->
+      <!-- Una sola vista para las 5 áreas; Script.html (pintarArea) la llena según el área elegida. -->
+      <section class="view" id="vistaArea">
+        <div class="area-head" id="areaHead"></div>
+        <div class="kpis" id="areaKpis"></div>
+        <div class="dash-grid" id="areaGrid"></div>
+      </section>
+
+      <!-- ------------------------------ POSTS ------------------------------ -->
+      <section class="view" id="vistaPosts">
+        <div class="sec-head">
+          <div>
+            <h2 id="postsTitulo">Producciones</h2>
+            <span class="muted" id="postsSub">Avance de cada pieza</span>
+          </div>
+          <button class="btn btn-primary" id="btnNuevaTarea" style="display:none">
+            <i class="fa-solid fa-plus"></i> Nueva tarea
+          </button>
+        </div>
+        <div class="filterbar">
+          <div class="searchbox">
+            <i class="fa-solid fa-magnifying-glass"></i>
+            <input id="buscarPost" type="text" placeholder="Buscar por título, cliente o responsable…" />
+          </div>
+          <button class="chip on" data-fpost="todos">Todos</button>
+          <button class="chip chip-poraprob" data-fpost="Por Aprobar" style="display:none">Por aprobar</button>
+          <button class="chip" data-fpost="Pendiente">Pendientes</button>
+          <button class="chip" data-fpost="En Progreso">En progreso</button>
+          <button class="chip" data-fpost="Finalizado">Finalizados</button>
+          <button class="chip" data-fpost="Aprobado">Aprobados</button>
+          <button class="chip" data-fpost="Publicado">Publicados</button>
+        </div>
+        <div class="grid" id="postsGrid"><!-- tarjetas de tareas --></div>
+      </section>
+
+      <!-- ---------------------- PROGRAMACIONES DEL CLIENTE ---------------------- -->
+      <section class="view" id="vistaCliProg">
+        <div class="cp-head">
+          <p class="cp-lead">Programa sesiones, reuniones o entregas con el estudio. Tu equipo asignado las verá en su cronograma.</p>
+          <button class="btn btn-primary" id="btnCliProgNueva"><i class="fa-solid fa-plus"></i> Programar actividad</button>
+        </div>
+        <div class="pf-pills cp-filtros" role="group" aria-label="Qué programaciones ver">
+          <button type="button" class="pf-pill on" data-cpf="pend">Próximas</button>
+          <button type="button" class="pf-pill" data-cpf="real">Realizadas</button>
+          <button type="button" class="pf-pill" data-cpf="todas">Todas</button>
+        </div>
+        <div id="cliProgLista" class="cp-lista"></div>
+      </section>
+
+      <!-- --------------------------- MIS ACTIVIDADES --------------------------- -->
+      <section class="view" id="vistaMisActividades">
+        <div class="sec-head">
+          <div>
+            <h2>Mis Actividades</h2>
+            <span class="muted">Actividades internas asignadas y propias</span>
+          </div>
+          <button class="btn btn-primary" id="btnNuevaMiActividad" style="display:none">
+            <i class="fa-solid fa-plus"></i> Nueva actividad
+          </button>
+        </div>
+        <div class="filterbar">
+          <button class="chip on" data-fmiact="todas">Todas</button>
+          <button class="chip" data-fmiact="responsable">A mi cargo</button>
+          <button class="chip" data-fmiact="Pendiente">Pendientes</button>
+          <button class="chip" data-fmiact="En Progreso">En progreso</button>
+          <button class="chip" data-fmiact="Finalizado">Finalizadas</button>
+        </div>
+        <div class="grid" id="misActGrid" style="grid-template-columns:repeat(auto-fill,minmax(330px,1fr))"></div>
+      </section>
+
+      <section class="view" id="vistaGrupales">
+        <div class="sec-head">
+          <div>
+            <h2>Actividades Grupales</h2>
+            <span class="muted">Chats de trabajo entre el equipo</span>
+          </div>
+          <button class="btn btn-primary" id="btnNuevaGrupal" style="display:none">
+            <i class="fa-solid fa-plus"></i> Nueva actividad grupal
+          </button>
+        </div>
+        <div class="filterbar">
+          <button class="chip on" data-fgrup="todas">Todas</button>
+          <button class="chip" data-fgrup="Abierta">Abiertas</button>
+          <button class="chip" data-fgrup="Finalizada">Finalizadas</button>
+        </div>
+        <div class="grid" id="grupalesGrid" style="grid-template-columns:repeat(auto-fill,minmax(330px,1fr))"></div>
+      </section>
+
+      <!-- ----------------------------- CLIENTES ---------------------------- -->
+      <section class="view" id="vistaClientes">
+        <div class="sec-head">
+          <div><h2>Clientes</h2><span class="muted">Empresas y marcas registradas</span></div>
+          <button class="btn btn-primary" id="btnNuevoCliente"><i class="fa-solid fa-plus"></i> Nuevo cliente</button>
+        </div>
+        <div class="filterbar">
+          <div class="searchbox">
+            <i class="fa-solid fa-magnifying-glass"></i>
+            <input id="buscarCliente" type="text" placeholder="Buscar empresa, contacto o usuario…" />
+          </div>
+          <button class="chip on" data-fcli="activos"><i class="fa-solid fa-circle-check"></i> Activos</button>
+          <button class="chip" data-fcli="inactivos" id="chipCliInactivos" style="display:none"><i class="fa-solid fa-user-slash"></i> Inactivos</button>
+          <button class="chip" data-fcli="archivados"><i class="fa-solid fa-box-archive"></i> Archivados</button>
+        </div>
+        <p class="muted cli-arch-nota" id="cliArchNota" style="display:none"><i class="fa-solid fa-circle-info"></i> Archivar un cliente solo cambia tu vista: los demás usuarios lo siguen viendo con normalidad.</p>
+        <div class="tablewrap">
+          <table class="tbl">
+            <thead><tr>
+              <th>Empresa</th><th>Contacto</th><th>Programaciones</th><th>Inversión</th><th>Estado</th><th>Alta</th><th class="acts">Acciones</th>
+            </tr></thead>
+            <tbody id="tbodyClientes"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ----------------------------- USUARIOS ---------------------------- -->
+      <section class="view" id="vistaUsuarios">
+        <div class="sec-head">
+          <div><h2>Usuarios del sistema</h2><span class="muted">Las cuentas se crean al registrar empleados en Recursos Humanos. Aquí puedes activar o desactivar su acceso y el permiso de aprobar producciones.</span></div>
+          <button class="btn btn-ghost" data-go-view="vistaRH"><i class="fa-solid fa-user-plus"></i> Registrar en Recursos Humanos</button>
+        </div>
+        <div class="filterbar">
+          <div class="searchbox">
+            <i class="fa-solid fa-magnifying-glass"></i>
+            <input id="buscarUsuario" type="text" placeholder="Buscar nombre o usuario…" />
+          </div>
+        </div>
+        <div class="tablewrap">
+          <table class="tbl">
+            <thead><tr>
+              <th>Nombre</th><th>Usuario</th><th>Cargo</th><th>Área</th><th>Acceso</th><th>Alta</th><th class="acts">Acciones</th>
+            </tr></thead>
+            <tbody id="tbodyUsuarios"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- --------------------------- ASIGNACIONES -------------------------- -->
+      <section class="view" id="vistaAsignaciones">
+        <div class="sec-head">
+          <div><h2>Asignación de clientes</h2><span class="muted" id="asigSub">Vincula cada cliente con los integrantes de área que lo atienden</span></div>
+          <button class="btn btn-primary" id="btnNuevaAsignacion"><i class="fa-solid fa-link"></i> Asignar cliente</button>
+        </div>
+        <div id="asignacionesGrupos" class="asig-grupos"></div>
+      </section>
+
+      <!-- ---------------------------- SOLICITUDES -------------------------- -->
+      <section class="view" id="vistaSolicitudes">
+        <div class="sec-head">
+          <div><h2>Solicitudes internas</h2><span class="muted">Coordinación entre el equipo</span></div>
+          <button class="btn btn-primary" id="btnNuevaSolicitud"><i class="fa-solid fa-paper-plane"></i> Nueva solicitud</button>
+        </div>
+        <div class="filterbar">
+          <button class="chip on" data-fsol="todas">Todas</button>
+          <button class="chip" data-fsol="recibidas">Recibidas</button>
+          <button class="chip" data-fsol="enviadas">Enviadas</button>
+          <button class="chip" data-fsol="Pendiente">Pendientes</button>
+          <button class="chip" data-fsol="clientes" id="chipSolClientes" style="display:none" title="Solicitudes vinculadas a producciones que puedes ver en tu panel"><i class="fa-solid fa-photo-film"></i> De mis producciones</button>
+          <button class="chip" data-fsol="coordinadores" id="chipCoords" style="display:none"><i class="fa-solid fa-user-group"></i> Coordinadores</button>
+        </div>
+        <div class="grid" id="solicitudesGrid" style="grid-template-columns:repeat(auto-fill,minmax(330px,1fr))"></div>
+      </section>
+
+      <!-- ------------------------------ PERFIL ----------------------------- -->
+      <section class="view" id="vistaPerfil">
+        <div class="profile-wrap" id="perfilWrap">
+          <!-- Identidad + foto -->
+          <div class="profile-card">
+            <div class="profile-avatar" id="pAvatar">·</div>
+            <div class="profile-name" id="pNombre">—</div>
+            <div class="profile-role"><span class="role-pill" id="pRol">—</span></div>
+            <div class="profile-user" id="pUser">@usuario</div>
+
+            <div style="margin-top:22px">
+              <label style="display:block;font-size:.74rem;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);font-weight:600;margin-bottom:8px">Foto de perfil</label>
+              <div class="dropzone" id="dropFoto">
+                <i class="fa-solid fa-camera"></i> Sube o cambia tu foto (máx. 5 MB)
+                <div id="previewFoto"></div>
+              </div>
+              <input type="file" id="fileFoto" accept="image/*" hidden />
+              <div style="display:flex;gap:8px;margin-top:12px">
+                <button class="btn btn-primary btn-sm" id="btnGuardarFoto" style="flex:1;justify-content:center"><i class="fa-solid fa-floppy-disk"></i> Guardar foto</button>
+                <button class="btn btn-ghost btn-sm btn-icon" id="btnQuitarFoto" title="Quitar foto"><i class="fa-solid fa-trash"></i></button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Credenciales -->
+          <div class="profile-card">
+            <div class="sec-head" style="margin-top:0"><h2 style="font-size:1.12rem">Credenciales de acceso</h2></div>
+            <p class="muted" style="font-size:.85rem;margin-bottom:18px;color:var(--muted)">Para cambiar tu usuario o tu contraseña, confirma primero tu contraseña actual.</p>
+            <div class="form-grid">
+              <div class="fl full"><label>Nombre de usuario</label><input id="pfUsuario" type="text" autocomplete="username" /></div>
+              <div class="fl full"><label>Contraseña actual</label><input id="pfActual" type="password" autocomplete="current-password" placeholder="••••••••" /></div>
+              <div class="fl"><label>Nueva contraseña</label><input id="pfNueva" type="password" autocomplete="new-password" placeholder="dejar en blanco para no cambiar" /></div>
+              <div class="fl"><label>Confirmar nueva</label><input id="pfConfirma" type="password" autocomplete="new-password" placeholder="repite la nueva" /></div>
+            </div>
+            <div style="margin-top:20px;display:flex;justify-content:flex-end">
+              <button class="btn btn-primary" id="btnGuardarCredenciales"><i class="fa-solid fa-floppy-disk"></i> Guardar cambios</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Ajuste de pantalla de este dispositivo (todos los usuarios, también el SuperAdmin) -->
+        <div class="profile-wrap" style="margin-top:20px">
+          <div class="profile-card disp-card">
+            <div class="sec-head" style="margin-top:0"><h2 style="font-size:1.12rem"><i class="fa-solid fa-mobile-screen" style="color:var(--key)"></i> Pantalla en este dispositivo</h2></div>
+            <p class="muted" style="font-size:.85rem;margin-bottom:14px;color:var(--muted)">Si en tu teléfono los botones del final de las ventanas quedan debajo de los botones del sistema (Android), aumenta el margen inferior. Se guarda solo en este navegador.</p>
+            <div class="seg" role="radiogroup" aria-label="Margen inferior">
+              <label><input type="radio" name="margenInf" value="0" checked /><span>Automático</span></label>
+              <label><input type="radio" name="margenInf" value="32" /><span>Amplio</span></label>
+              <label><input type="radio" name="margenInf" value="64" /><span>Muy amplio</span></label>
+              <label><input type="radio" name="margenInf" value="96" /><span>Máximo</span></label>
+            </div>
+            <div class="disp-prev" id="dispPrev"></div>
+          </div>
+        </div>
+
+        <!-- Cuenta de sistema (Super Admin) -->
+        <div class="empty" id="perfilSistema" style="display:none">
+          <i class="fa-solid fa-shield-halved"></i>
+          Esta es la cuenta de sistema (Super Administrador) y no puede editarse desde el perfil.
+        </div>
+      </section>
+
+      <!-- --------------------------- CONFIGURACIÓN ------------------------- -->
+      <section class="view" id="vistaConfiguracion">
+        <div class="profile-wrap">
+          <!-- Logotipo + vista previa -->
+          <div class="profile-card">
+            <div class="profile-avatar" id="cfgLogoPreview" style="border-radius:18px">
+              <i class="fa-solid fa-building"></i>
+            </div>
+            <div class="profile-name" id="cfgNombrePreview">Empresa</div>
+            <div class="profile-user" id="cfgRucPreview"></div>
+
+            <div style="margin-top:22px">
+              <label style="display:block;font-size:.74rem;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);font-weight:600;margin-bottom:8px">Logotipo de la empresa</label>
+              <div class="dropzone" id="dropLogo">
+                <i class="fa-solid fa-image"></i> Sube o cambia el logotipo (máx. 5 MB)
+                <div id="previewLogo"></div>
+              </div>
+              <input type="file" id="fileLogo" accept="image/*" hidden />
+              <div style="display:flex;justify-content:flex-end;margin-top:12px">
+                <button class="btn btn-ghost btn-sm btn-icon" id="btnQuitarLogo" title="Quitar logotipo"><i class="fa-solid fa-trash"></i></button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Datos de la empresa -->
+          <div class="profile-card">
+            <div class="sec-head" style="margin-top:0"><h2 style="font-size:1.12rem">Datos de la empresa</h2></div>
+            <p class="muted" style="font-size:.85rem;margin-bottom:18px;color:var(--muted)">Esta información identifica a tu estudio dentro de la plataforma.</p>
+            <div class="form-grid">
+              <div class="fl full"><label>Nombre de la empresa</label><input id="cfgNombre" type="text" placeholder="Ej. Estudio Audiovisual S.A.C." /></div>
+              <div class="fl"><label>RUC</label><input id="cfgRuc" type="text" placeholder="20XXXXXXXXX" /></div>
+              <div class="fl"><label>Teléfono</label><input id="cfgTelefono" type="text" placeholder="+51 999 999 999" /></div>
+              <div class="fl full"><label>Dirección</label><input id="cfgDireccion" type="text" placeholder="Av. Principal 123, Lima" /></div>
+            </div>
+            <div style="margin-top:20px;display:flex;justify-content:flex-end">
+              <button class="btn btn-primary" id="btnGuardarConfig"><i class="fa-solid fa-floppy-disk"></i> Guardar configuración</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="view" id="vistaInicio">
+        <div class="profile-wrap">
+          <!-- Texto de inicio -->
+          <div class="profile-card">
+            <div class="sec-head" style="margin-top:0"><h2 style="font-size:1.12rem">Texto de inicio</h2></div>
+            <p class="muted" style="font-size:.85rem;margin-bottom:18px;color:var(--muted)">Este es el mensaje que ven los visitantes en la pantalla de inicio, antes de iniciar sesión.</p>
+            <div class="form-grid">
+              <div class="fl full"><label>Título</label><input id="fInicioTitulo" type="text" placeholder="Ej. Tu marca, en cada cuadro." /></div>
+              <div class="fl full"><label>Subtítulo / descripción</label><textarea id="fInicioSub" placeholder="Breve descripción de tu estudio o servicio…"></textarea></div>
+            </div>
+          </div>
+
+          <!-- Imágenes del carrusel -->
+          <div class="profile-card">
+            <div class="sec-head" style="margin-top:0"><h2 style="font-size:1.12rem">Imágenes del carrusel</h2></div>
+            <p class="muted" style="font-size:.85rem;margin-bottom:14px;color:var(--muted)">Imágenes de fondo que se alternan en la pantalla de inicio (hasta 12). Si no agregas ninguna, se usan las predeterminadas.</p>
+            <div class="dropzone" id="dropHero">
+              <i class="fa-solid fa-images"></i> Sube imágenes del carrusel (máx. 5 MB c/u)
+            </div>
+            <input type="file" id="fileHero" accept="image/*" multiple hidden />
+            <div class="hero-add">
+              <input id="fInicioImgUrl" type="url" placeholder="…o pega la URL de una imagen y agrégala" />
+              <button class="btn btn-ghost btn-sm" id="btnAddHeroUrl"><i class="fa-solid fa-plus"></i> Agregar</button>
+            </div>
+            <div id="inicioImgsList" class="hero-img-list"></div>
+          </div>
+        </div>
+        <div style="margin-top:20px;display:flex;justify-content:flex-end">
+          <button class="btn btn-primary" id="btnGuardarInicio"><i class="fa-solid fa-floppy-disk"></i> Guardar inicio</button>
+        </div>
+      </section>
+
+
+      <!-- ------------------------- EFECTOS VISUALES ------------------------ -->
+      <section class="view" id="vistaEfectos">
+        <div class="fx-layout">
+          <div class="fx-col">
+
+            <div class="profile-card">
+              <div class="fx-group-title"><i class="fa-solid fa-film"></i> Fondo de la pantalla de inicio</div>
+              <p class="fx-help">Elige si el inicio muestra el carrusel de imágenes o un video en bucle. Si el video no carga, se muestran las imágenes automáticamente.</p>
+              <div class="seg" id="fxModo">
+                <label><input type="radio" name="fxModo" value="imagenes" /><span><i class="fa-solid fa-images"></i> Carrusel de imágenes</span></label>
+                <label><input type="radio" name="fxModo" value="video" /><span><i class="fa-solid fa-video"></i> Video de fondo</span></label>
+              </div>
+              <div class="fx-video-box" id="fxVideoBox">
+                <div class="fx-video-ctrls">
+                  <input id="fxVideoUrl" type="url" placeholder="URL de mp4, YouTube, Vimeo o Google Drive" />
+                  <button class="btn btn-ghost btn-sm" id="btnFxSubirVideo" type="button" title="Subir mp4 a Drive"><i class="fa-solid fa-upload"></i> Subir</button>
+                  <button class="btn btn-ghost btn-sm btn-icon" id="btnFxQuitarVideo" type="button" title="Quitar video"><i class="fa-solid fa-trash"></i></button>
+                </div>
+                <div class="fx-upload-prog" id="fxUploadProg"><b></b></div>
+                <input type="file" id="fileFxVideo" accept="video/mp4,video/webm,video/*" hidden />
+                <p class="fx-video-hint"><i class="fa-solid fa-circle-info"></i><span>Para un fondo fluido usa un clip corto (10–30 s) y liviano. YouTube y Vimeo se reproducen silenciados y sin controles. Los videos de Drive dependen de que Google permita su reproducción directa; si no cargan, prueba con un enlace mp4 o de YouTube.</span></p>
+              </div>
+            </div>
+
+            <div class="profile-card">
+              <div class="fx-group-title"><i class="fa-solid fa-shuffle"></i> Transición entre imágenes</div>
+              <p class="fx-help">Cómo entra cada imagen del carrusel. Las imágenes se administran en Configuración ▸ Inicio.</p>
+              <div class="opt-grid" id="fxTransicion">
+                <label class="opt"><input type="radio" name="fxTrans" value="aleatoria" /><i class="fa-solid fa-dice"></i><b>Aleatoria</b><span>Alterna entre todas las transiciones</span></label>
+                <label class="opt"><input type="radio" name="fxTrans" value="fundido" /><i class="fa-solid fa-circle-half-stroke"></i><b>Fundido</b><span>Cruce suave entre imágenes</span></label>
+                <label class="opt"><input type="radio" name="fxTrans" value="kenburns" /><i class="fa-solid fa-magnifying-glass-plus"></i><b>Ken Burns</b><span>Acercamiento lento de cámara</span></label>
+                <label class="opt"><input type="radio" name="fxTrans" value="alejamiento" /><i class="fa-solid fa-magnifying-glass-minus"></i><b>Alejamiento</b><span>La cámara se aleja despacio</span></label>
+                <label class="opt"><input type="radio" name="fxTrans" value="deslizamiento" /><i class="fa-solid fa-arrows-left-right"></i><b>Deslizamiento</b><span>La nueva imagen empuja a la anterior</span></label>
+                <label class="opt"><input type="radio" name="fxTrans" value="barrido" /><i class="fa-solid fa-scissors"></i><b>Barrido</b><span>Corte cinematográfico lateral</span></label>
+                <label class="opt"><input type="radio" name="fxTrans" value="desenfoque" /><i class="fa-solid fa-droplet"></i><b>Desenfoque</b><span>Entra desde un foco suave</span></label>
+              </div>
+              <div class="form-grid" style="margin-top:16px">
+                <div class="range-row"><div class="rr-top"><label for="fxIntervalo">Segundos por imagen</label><output id="fxIntervaloVal">6 s</output></div><input id="fxIntervalo" type="range" min="3" max="20" step="1" value="6" /></div>
+                <div class="range-row"><div class="rr-top"><label for="fxVelo">Oscuridad del velo</label><output id="fxVeloVal">75%</output></div><input id="fxVelo" type="range" min="0" max="95" step="5" value="75" /></div>
+              </div>
+            </div>
+
+            <div class="profile-card">
+              <div class="fx-group-title"><i class="fa-solid fa-wand-magic-sparkles"></i> Efectos sobre imagen y video</div>
+              <p class="fx-help">Capas que se aplican encima del fondo. Puedes combinar varias.</p>
+              <div class="opt-grid" id="fxCapas">
+                <label class="opt check"><input type="checkbox" value="grano" /><i class="fa-solid fa-braille"></i><b>Grano de película</b><span>Textura analógica en movimiento</span></label>
+                <label class="opt check"><input type="checkbox" value="scanlines" /><i class="fa-solid fa-tv"></i><b>Líneas de monitor</b><span>Scanlines de pantalla CRT</span></label>
+                <label class="opt check"><input type="checkbox" value="vineta" /><i class="fa-regular fa-circle"></i><b>Viñeta</b><span>Bordes oscurecidos de lente</span></label>
+                <label class="opt check"><input type="checkbox" value="cine" /><i class="fa-solid fa-film"></i><b>Franjas de cine</b><span>Formato panorámico letterbox</span></label>
+                <label class="opt check"><input type="checkbox" value="destello" /><i class="fa-solid fa-sun"></i><b>Destellos de luz</b><span>Luces ámbar y teal a la deriva</span></label>
+                <label class="opt check"><input type="checkbox" value="duotono" /><i class="fa-solid fa-palette"></i><b>Duotono de marca</b><span>Tiñe el fondo con la paleta</span></label>
+                <label class="opt check"><input type="checkbox" value="paralaje" /><i class="fa-solid fa-arrows-up-down-left-right"></i><b>Paralaje</b><span>El fondo sigue al cursor</span></label>
+              </div>
+            </div>
+
+            <div class="profile-card">
+              <div class="fx-group-title"><i class="fa-solid fa-heading"></i> Animación del título</div>
+              <p class="fx-help">Cómo aparece el título de la pantalla de inicio al cargar.</p>
+              <div class="opt-grid" id="fxTexto">
+                <label class="opt"><input type="radio" name="fxTexto" value="palabras" /><i class="fa-solid fa-align-left"></i><b>Palabra por palabra</b><span>Cada palabra sube en secuencia</span></label>
+                <label class="opt"><input type="radio" name="fxTexto" value="maquina" /><i class="fa-solid fa-keyboard"></i><b>Máquina de escribir</b><span>Se escribe letra por letra</span></label>
+                <label class="opt"><input type="radio" name="fxTexto" value="fundido" /><i class="fa-solid fa-eye"></i><b>Fundido</b><span>Aparece con un fundido suave</span></label>
+                <label class="opt"><input type="radio" name="fxTexto" value="ninguna" /><i class="fa-solid fa-ban"></i><b>Sin animación</b><span>El título aparece de inmediato</span></label>
+              </div>
+            </div>
+
+            <div class="profile-card">
+              <div class="fx-group-title"><i class="fa-solid fa-chart-simple"></i> Animaciones de los dashboards</div>
+              <p class="fx-help">Contadores y gráficos que se dibujan al abrir el Resumen. Afecta a todos los usuarios.</p>
+              <div class="seg" id="fxPanel">
+                <label><input type="radio" name="fxPanel" value="Si" /><span><i class="fa-solid fa-play"></i> Activadas</span></label>
+                <label><input type="radio" name="fxPanel" value="No" /><span><i class="fa-solid fa-pause"></i> Desactivadas</span></label>
+              </div>
+            </div>
+          </div>
+
+          <div class="fx-col">
+            <div class="profile-card fx-prev-card">
+              <div class="fx-group-title"><i class="fa-solid fa-display"></i> Vista previa</div>
+              <p class="fx-help">Así se verá la pantalla de inicio. Los cambios se reflejan al instante; guárdalos para publicarlos.</p>
+              <div class="fx-preview" id="fxPreview">
+                <div class="hero" id="fxPrevHero" aria-hidden="true"></div>
+                <div class="fx-prev-ui">
+                  <div class="fx-prev-title" id="fxPrevTitle">Tu marca, en cada cuadro.</div>
+                  <div class="fx-prev-sub" id="fxPrevSub">Coordinamos grabación, diseño y publicación en un solo lugar.</div>
+                </div>
+                <div class="dots fx-prev-dots" id="fxPrevDots"></div>
+              </div>
+              <div class="fx-prev-bar">
+                <span class="muted" id="fxPrevInfo">—</span>
+                <button class="btn btn-ghost btn-sm" id="btnFxReplay" type="button"><i class="fa-solid fa-rotate-right"></i> Repetir animación</button>
+              </div>
+              <div style="display:flex;justify-content:flex-end;align-items:center;gap:12px;margin-top:18px">
+                <span class="fx-saved" id="fxSaved"><i class="fa-solid fa-circle-check"></i> Publicado en el inicio</span>
+                <button class="btn btn-primary" id="btnGuardarEfectos"><i class="fa-solid fa-floppy-disk"></i> Guardar efectos</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="view" id="vistaSuperAdmin">
+        <div class="profile-wrap" style="max-width:680px">
+          <div class="profile-card">
+            <div class="sec-head" style="margin-top:0"><h2 style="font-size:1.12rem"><i class="fa-solid fa-key" style="color:var(--key)"></i> Licencia del sistema</h2></div>
+            <p class="muted" style="font-size:.85rem;margin-bottom:18px;color:var(--muted)">Define hasta cuándo está activa la licencia. Tras la fecha de vencimiento, ningún usuario (excepto el SuperAdmin) podrá ingresar y verá el mensaje que configures aquí.</p>
+            <div id="licEstado" class="lic-estado"></div>
+            <div class="form-grid">
+              <div class="fl full"><label>Fecha de vencimiento</label><input id="saLicFecha" type="date" /></div>
+              <div class="fl full"><label>Mensaje al vencer la licencia</label><textarea id="saLicMensaje" placeholder="Ej. La licencia del sistema ha vencido. Comunícate con el proveedor para renovarla."></textarea></div>
+            </div>
+            <p class="muted" style="font-size:.8rem;margin-top:6px;color:var(--muted)"><i class="fa-solid fa-circle-info"></i> Deja la fecha vacía para desactivar la licencia (acceso sin restricción).</p>
+          </div>
+        </div>
+        <div style="margin-top:20px;display:flex;justify-content:flex-end;max-width:680px">
+          <button class="btn btn-primary" id="btnGuardarLicencia"><i class="fa-solid fa-floppy-disk"></i> Guardar licencia</button>
+        </div>
+
+        <div class="profile-wrap" style="max-width:680px;margin-top:28px">
+          <div class="profile-card">
+            <div class="sec-head" style="margin-top:0"><h2 style="font-size:1.12rem"><i class="fa-solid fa-link" style="color:var(--key)"></i> Enlace de acceso al sistema</h2></div>
+            <p class="muted" style="font-size:.85rem;margin-bottom:14px;color:var(--muted)">Es el enlace del botón <b>Ingresar al sistema</b> que reciben por correo los usuarios cuando se les crean sus datos de acceso o cuando se cambia o restablece su clave.</p>
+            <div class="form-grid">
+              <div class="fl full"><label for="saLinkAcceso">Enlace de acceso</label>
+                <input id="saLinkAcceso" type="url" inputmode="url" autocomplete="off" spellcheck="false" placeholder="https://script.google.com/macros/s/…/exec" />
+              </div>
+            </div>
+            <div class="link-def" id="saLinkDef"></div>
+            <div class="link-prev">
+              <span class="link-prev-lbl">Así se verá en el correo</span>
+              <span class="link-prev-btn">Ingresar al sistema</span>
+              <span class="link-prev-url" id="saLinkPrev">—</span>
+            </div>
+            <p class="muted" style="font-size:.8rem;margin-top:10px;color:var(--muted)"><i class="fa-solid fa-circle-info"></i> Déjalo vacío para usar el enlace de la implementación activa. Útil si publicas una nueva implementación, usas un dominio propio o un enlace corto.</p>
+          </div>
+        </div>
+        <div style="margin-top:20px;display:flex;justify-content:flex-end;gap:10px;flex-wrap:wrap;max-width:680px">
+          <button class="btn btn-ghost" id="btnProbarLinkAcceso" type="button"><i class="fa-solid fa-up-right-from-square"></i> Probar enlace</button>
+          <button class="btn btn-primary" id="btnGuardarLinkAcceso"><i class="fa-solid fa-floppy-disk"></i> Guardar enlace</button>
+        </div>
+
+        <div class="profile-wrap alm-wrap" style="max-width:680px;margin-top:28px" id="saAlmacen">
+          <div class="profile-card">
+            <div class="sec-head" style="margin-top:0"><h2 style="font-size:1.12rem"><i class="fa-solid fa-hard-drive" style="color:var(--key)"></i> Almacenamiento de PCs</h2></div>
+            <p class="muted" style="font-size:.85rem;margin-bottom:14px;color:var(--muted)">Muestra el espacio de los discos de las PCs de la red. Cada PC envía sus datos con un script de Windows; aquí eliges quién ve el módulo, los umbrales y las alertas por correo.</p>
+            <label class="acc-switch">
+              <input type="checkbox" id="almCfgActivo" />
+              <span class="acc-switch-ui" aria-hidden="true"></span>
+              <span class="acc-switch-txt"><b>Módulo activo</b><span>Si está apagado, solo el SuperAdmin ve la sección "Almacenamiento".</span></span>
+            </label>
+            <div class="alm-cfg-bloque">
+              <h4><i class="fa-solid fa-users"></i> Quiénes lo ven</h4>
+              <div class="alm-areas" id="almCfgAreas" role="group" aria-label="Áreas con acceso"></div>
+              <label class="acc-switch">
+                <input type="checkbox" id="almCfgAdmins" />
+                <span class="acc-switch-ui" aria-hidden="true"></span>
+                <span class="acc-switch-txt"><b>Administradores</b><span>Todos los usuarios con rol Administrador, además de las áreas marcadas.</span></span>
+              </label>
+              <p class="alm-cfg-nota" id="almCfgQuien"></p>
+            </div>
+            <div class="alm-cfg-bloque">
+              <h4><i class="fa-solid fa-gauge-high"></i> Umbrales y reportes</h4>
+              <div class="form-grid">
+                <div class="fl"><label for="almCfgAmbar">Advertencia desde (%)</label><input id="almCfgAmbar" type="number" min="1" max="99" step="1" inputmode="numeric" /></div>
+                <div class="fl"><label for="almCfgRojo">Crítico desde (%)</label><input id="almCfgRojo" type="number" min="2" max="100" step="1" inputmode="numeric" /></div>
+                <div class="fl"><label for="almCfgIntervalo">La PC envía datos cada</label>
+                  <select id="almCfgIntervalo"><option value="15">15 minutos</option><option value="30">30 minutos</option><option value="60">1 hora</option><option value="120">2 horas</option><option value="240">4 horas</option></select></div>
+                <div class="fl"><label for="almCfgSinRep">"Sin reporte" después de (min)</label><input id="almCfgSinRep" type="number" min="10" max="10080" step="5" inputmode="numeric" /></div>
+                <div class="fl full"><label for="almCfgUrl">URL del Web App para los scripts</label>
+                  <input id="almCfgUrl" type="url" inputmode="url" autocomplete="off" spellcheck="false" placeholder="https://script.google.com/macros/s/…/exec" />
+                </div>
+              </div>
+              <p class="alm-cfg-nota" id="almCfgUrlNota"></p>
+            </div>
+            <div class="alm-cfg-bloque">
+              <h4><i class="fa-solid fa-envelope"></i> Alertas por correo</h4>
+              <label class="acc-switch">
+                <input type="checkbox" id="almCfgAlertas" />
+                <span class="acc-switch-ui" aria-hidden="true"></span>
+                <span class="acc-switch-txt"><b>Enviar alertas</b><span>Se envía un correo cuando una unidad supera el umbral (una vez por cruce, con recordatorio opcional).</span></span>
+              </label>
+              <div class="form-grid" id="almCfgAlertasBox">
+                <div class="fl full"><label for="almCfgCorreos">Correos que reciben la alerta</label>
+                  <textarea id="almCfgCorreos" rows="2" placeholder="soporte@estudio.com, jefe@estudio.com"></textarea>
+                  <span class="alm-cfg-ayuda">Sepáralos con comas, espacios o saltos de línea (máximo 20).</span>
+                </div>
+                <div class="fl"><label for="almCfgNivel">Avisar desde</label>
+                  <select id="almCfgNivel"><option value="ambar">Advertencia (ámbar)</option><option value="rojo">Crítico (rojo)</option></select></div>
+                <div class="fl"><label for="almCfgRepetir">Recordar mientras siga así</label>
+                  <select id="almCfgRepetir"><option value="0">No recordar</option><option value="6">Cada 6 horas</option><option value="12">Cada 12 horas</option><option value="24">Cada 24 horas</option><option value="48">Cada 2 días</option><option value="72">Cada 3 días</option></select></div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div style="margin-top:20px;display:flex;justify-content:flex-end;gap:10px;flex-wrap:wrap;max-width:680px">
+          <button class="btn btn-ghost" id="btnAlmProbar" type="button"><i class="fa-solid fa-paper-plane"></i> Enviar correo de prueba</button>
+          <button class="btn btn-primary" id="btnAlmGuardarCfg"><i class="fa-solid fa-floppy-disk"></i> Guardar configuración</button>
+        </div>
+
+        <div class="profile-wrap alm-wrap" style="max-width:680px;margin-top:28px">
+          <div class="profile-card">
+            <div class="sec-head" style="margin-top:0">
+              <h2 style="font-size:1.12rem"><i class="fa-solid fa-desktop" style="color:var(--key)"></i> PCs monitoreadas</h2>
+              <button class="btn btn-primary btn-sm" id="btnAlmNuevaPC" type="button"><i class="fa-solid fa-plus"></i> Agregar PC</button>
+            </div>
+            <div id="almEquiposSA"></div>
+          </div>
+        </div>
+
+        <div class="profile-wrap" style="max-width:680px;margin-top:28px">
+          <div class="profile-card">
+            <div class="sec-head" style="margin-top:0"><h2 style="font-size:1.12rem"><i class="fa-solid fa-volume-high" style="color:var(--key)"></i> Sonidos de notificación</h2></div>
+            <p class="muted" style="font-size:.85rem;margin-bottom:14px;color:var(--muted)">Se reproducen cuando un usuario recibe una nueva actividad o solicitud. Sube un audio corto (MP3/OGG/WAV) o pega una URL.</p>
+            <div class="snd-row">
+              <span class="snd-ic"><i class="fa-solid fa-photo-film"></i></span>
+              <div class="snd-body">
+                <label>Sonido para Producciones</label>
+                <div class="snd-ctrls">
+                  <input id="cfgSonidoActUrl" type="url" placeholder="Sube un audio o pega una URL" />
+                  <button class="btn btn-ghost btn-sm" id="btnSubirSonidoAct" type="button" title="Subir audio"><i class="fa-solid fa-upload"></i></button>
+                  <button class="btn btn-ghost btn-sm" id="btnProbarSonidoAct" type="button" title="Probar"><i class="fa-solid fa-play"></i></button>
+                  <button class="btn btn-ghost btn-sm btn-icon" id="btnQuitarSonidoAct" type="button" title="Quitar"><i class="fa-solid fa-trash"></i></button>
+                </div>
+              </div>
+            </div>
+            <input type="file" id="fileSonidoAct" accept="audio/*" hidden />
+            <div class="snd-row">
+              <span class="snd-ic"><i class="fa-solid fa-comments"></i></span>
+              <div class="snd-body">
+                <label>Sonido para Actividades Grupales</label>
+                <div class="snd-ctrls">
+                  <input id="cfgSonidoGrupUrl" type="url" placeholder="Sube un audio o pega una URL" />
+                  <button class="btn btn-ghost btn-sm" id="btnSubirSonidoGrup" type="button" title="Subir audio"><i class="fa-solid fa-upload"></i></button>
+                  <button class="btn btn-ghost btn-sm" id="btnProbarSonidoGrup" type="button" title="Probar"><i class="fa-solid fa-play"></i></button>
+                  <button class="btn btn-ghost btn-sm btn-icon" id="btnQuitarSonidoGrup" type="button" title="Quitar"><i class="fa-solid fa-trash"></i></button>
+                </div>
+              </div>
+            </div>
+            <input type="file" id="fileSonidoGrup" accept="audio/*" hidden />
+            <div class="snd-row">
+              <span class="snd-ic"><i class="fa-solid fa-paper-plane"></i></span>
+              <div class="snd-body">
+                <label>Sonido para Solicitudes</label>
+                <div class="snd-ctrls">
+                  <input id="cfgSonidoSolUrl" type="url" placeholder="Sube un audio o pega una URL" />
+                  <button class="btn btn-ghost btn-sm" id="btnSubirSonidoSol" type="button" title="Subir audio"><i class="fa-solid fa-upload"></i></button>
+                  <button class="btn btn-ghost btn-sm" id="btnProbarSonidoSol" type="button" title="Probar"><i class="fa-solid fa-play"></i></button>
+                  <button class="btn btn-ghost btn-sm btn-icon" id="btnQuitarSonidoSol" type="button" title="Quitar"><i class="fa-solid fa-trash"></i></button>
+                </div>
+              </div>
+            </div>
+            <input type="file" id="fileSonidoSol" accept="audio/*" hidden />
+            <div class="snd-row">
+              <span class="snd-ic"><i class="fa-solid fa-hourglass-end"></i></span>
+              <div class="snd-body">
+                <label>Sonido para Vencimiento de actividades</label>
+                <div class="snd-ctrls">
+                  <input id="cfgSonidoVencUrl" type="url" placeholder="Sube un audio o pega una URL" />
+                  <button class="btn btn-ghost btn-sm" id="btnSubirSonidoVenc" type="button" title="Subir audio"><i class="fa-solid fa-upload"></i></button>
+                  <button class="btn btn-ghost btn-sm" id="btnProbarSonidoVenc" type="button" title="Probar"><i class="fa-solid fa-play"></i></button>
+                  <button class="btn btn-ghost btn-sm btn-icon" id="btnQuitarSonidoVenc" type="button" title="Quitar"><i class="fa-solid fa-trash"></i></button>
+                </div>
+                <span class="snd-hint">Cuando llega la fecha límite de una actividad propia (Mis actividades) o de una actividad grupal sin finalizar.</span>
+              </div>
+            </div>
+            <input type="file" id="fileSonidoVenc" accept="audio/*" hidden />
+            <div class="snd-row">
+              <span class="snd-ic"><i class="fa-solid fa-rotate-left"></i></span>
+              <div class="snd-body">
+                <label>Sonido para Producciones observadas</label>
+                <div class="snd-ctrls">
+                  <input id="cfgSonidoObsUrl" type="url" placeholder="Sube un audio o pega una URL" />
+                  <button class="btn btn-ghost btn-sm" id="btnSubirSonidoObs" type="button" title="Subir audio"><i class="fa-solid fa-upload"></i></button>
+                  <button class="btn btn-ghost btn-sm" id="btnProbarSonidoObs" type="button" title="Probar"><i class="fa-solid fa-play"></i></button>
+                  <button class="btn btn-ghost btn-sm btn-icon" id="btnQuitarSonidoObs" type="button" title="Quitar"><i class="fa-solid fa-trash"></i></button>
+                </div>
+                <span class="snd-hint">Cuando una producción Finalizada, Aprobada o Publicada vuelve a En progreso. Avisa a su responsable y a quien la creó.</span>
+              </div>
+            </div>
+            <input type="file" id="fileSonidoObs" accept="audio/*" hidden />
+          </div>
+        </div>
+        <div style="margin-top:20px;display:flex;justify-content:flex-end;max-width:680px">
+          <button class="btn btn-primary" id="btnGuardarSonidos"><i class="fa-solid fa-floppy-disk"></i> Guardar sonidos</button>
+        </div>
+      </section>
+
+      <!-- ============ CONTABILIDAD ============ -->
+      <section class="view" id="vistaContProductos">
+        <div class="sec-head">
+          <div><h2>Productos y servicios</h2><span class="muted">Catálogo de la empresa con su costo base</span></div>
+          <button class="btn btn-primary" id="btnNuevoContProducto"><i class="fa-solid fa-plus"></i> Nuevo</button>
+        </div>
+        <div class="filterbar">
+          <div class="searchbox"><i class="fa-solid fa-magnifying-glass"></i><input id="buscarContProducto" type="text" placeholder="Buscar por descripción o uso…" /></div>
+          <div class="chips">
+            <button class="chip on" data-fcprod="todos">Todos</button>
+            <button class="chip" data-fcprod="Producto">Productos</button>
+            <button class="chip" data-fcprod="Servicio">Servicios</button>
+          </div>
+        </div>
+        <div class="tablewrap">
+          <table class="tbl">
+            <thead><tr><th>Descripción</th><th>Uso</th><th>Categoría</th><th class="num">Costo base</th><th class="acts">Acciones</th></tr></thead>
+            <tbody id="tbodyContProductos"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="view" id="vistaContCompras">
+        <div class="sec-head">
+          <div><h2>Compras</h2><span class="muted">Adquisición de productos (egresos)</span></div>
+          <button class="btn btn-primary" id="btnNuevaContCompra"><i class="fa-solid fa-plus"></i> Nueva compra</button>
+        </div>
+        <div class="filterbar">
+          <div class="searchbox"><i class="fa-solid fa-magnifying-glass"></i><input id="buscarContCompra" type="text" placeholder="Buscar por producto, proveedor o nota…" /></div>
+        </div>
+        <div class="tablewrap">
+          <table class="tbl">
+            <thead><tr><th>Fecha</th><th>Doc. Ref.</th><th>Productos</th><th class="num">Total</th><th>Proveedor</th><th class="acts">Acciones</th></tr></thead>
+            <tbody id="tbodyContCompras"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="view" id="vistaContGastos">
+        <div class="sec-head">
+          <div><h2>Gastos</h2><span class="muted">Servicios contratados (egresos)</span></div>
+          <button class="btn btn-primary" id="btnNuevoContGasto"><i class="fa-solid fa-plus"></i> Nuevo gasto</button>
+        </div>
+        <div class="filterbar">
+          <div class="searchbox"><i class="fa-solid fa-magnifying-glass"></i><input id="buscarContGasto" type="text" placeholder="Buscar por servicio, proveedor o nota…" /></div>
+        </div>
+        <div class="tablewrap">
+          <table class="tbl">
+            <thead><tr><th>Fecha</th><th>Doc. Ref.</th><th>Servicios</th><th class="num">Total</th><th>Proveedor</th><th class="acts">Acciones</th></tr></thead>
+            <tbody id="tbodyContGastos"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="view" id="vistaContFacturas">
+        <div class="sec-head">
+          <div><h2>Facturación</h2><span class="muted">Facturas emitidas (ingresos)</span></div>
+          <button class="btn btn-primary" id="btnNuevaContFactura"><i class="fa-solid fa-plus"></i> Nueva factura</button>
+        </div>
+        <div class="filterbar">
+          <div class="searchbox"><i class="fa-solid fa-magnifying-glass"></i><input id="buscarContFactura" type="text" placeholder="Buscar por cliente o descripción…" /></div>
+          <div class="chips">
+            <button class="chip on" data-ffact="todos">Todas</button>
+            <button class="chip" data-ffact="Emitida">Emitidas</button>
+            <button class="chip" data-ffact="Pagada">Pagadas</button>
+          </div>
+        </div>
+        <div class="tablewrap">
+          <table class="tbl">
+            <thead><tr><th>Fecha</th><th>Cliente</th><th>Doc. Ref.</th><th>Descripción</th><th class="num">Monto</th><th class="num">Impuestos</th><th class="num">Total</th><th>Estado</th><th class="acts">Acciones</th></tr></thead>
+            <tbody id="tbodyContFacturas"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="view" id="vistaContCalculos">
+        <div class="sec-head">
+          <div><h2>Cálculos Contables</h2><span class="muted">Resumen mensual de egresos, ingresos y utilidad</span></div>
+        </div>
+        <div class="kpis" id="contKpis"></div>
+        <div class="tablewrap" style="margin-top:16px">
+          <table class="tbl">
+            <thead><tr><th>Mes</th><th class="num">Compras</th><th class="num">Gastos</th><th class="num">Egresos</th><th class="num">Impuestos</th><th class="num">Ingresos</th><th class="num">Utilidad</th></tr></thead>
+            <tbody id="tbodyContCalculos"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ============ RECURSOS HUMANOS ============ -->
+      <section class="view" id="vistaAlmacen">
+        <div class="sec-head">
+          <div><h2>Almacenamiento</h2><span class="muted" id="almSub">Espacio de los discos de las PCs de la red</span></div>
+          <div class="alm-head-acc">
+            <span class="alm-sync" id="almSync"></span>
+            <button class="btn btn-ghost btn-sm" id="btnAlmIrConfig" style="display:none" title="Configurar el módulo y las PCs"><i class="fa-solid fa-gear"></i> Configurar</button>
+          </div>
+        </div>
+        <div class="alm-aviso" id="almAvisoInactivo" style="display:none"><i class="fa-solid fa-eye-slash"></i><span>El módulo está <b>desactivado</b>: por ahora solo tú (SuperAdmin) ves esta sección. Actívalo en SuperAdmin → Almacenamiento.</span></div>
+        <div class="kpis" id="almKpis"></div>
+        <div class="filterbar" id="almFiltros" style="display:none">
+          <div class="searchbox"><i class="fa-solid fa-magnifying-glass"></i><input id="buscarAlm" type="text" placeholder="Buscar PC, ubicación o unidad…" /></div>
+          <div class="chips">
+            <button class="chip on" data-falm="">Todas</button>
+            <button class="chip" data-falm="alerta">En alerta</button>
+            <button class="chip" data-falm="sin">Sin reporte</button>
+          </div>
+        </div>
+        <div class="alm-grid" id="almGrid"></div>
+      </section>
+
+      <section class="view" id="vistaRH">
+        <div class="sec-head">
+          <div><h2>Recursos Humanos</h2><span class="muted">Registro de empleados de la empresa</span></div>
+          <button class="btn btn-primary" id="btnNuevoEmpleado"><i class="fa-solid fa-user-plus"></i> Nuevo empleado</button>
+        </div>
+        <div class="filterbar">
+          <div class="searchbox"><i class="fa-solid fa-magnifying-glass"></i><input id="buscarEmpleado" type="text" placeholder="Buscar por nombre, documento, área o cargo…" /></div>
+          <div class="chips">
+            <button class="chip on" data-femp="todos">Todos</button>
+            <button class="chip" data-femp="Activo">Activos</button>
+            <button class="chip" data-femp="Inactivo">Inactivos</button>
+          </div>
+        </div>
+        <div class="tablewrap">
+          <table class="tbl">
+            <thead><tr><th>Empleado</th><th>Documento</th><th>Área</th><th>Cargo</th><th>Teléfono</th><th>Acceso al sistema</th><th>Estado</th><th class="acts">Acciones</th></tr></thead>
+            <tbody id="tbodyEmpleados"></tbody>
+          </table>
+        </div>
+      </section>
+
+    </div>
+  </main>
+</div>
+
+
+<!-- =================================================================== -->
+<!--  MODALES  (diálogos propios — sin alert/confirm nativos)            -->
+<!-- =================================================================== -->
+
+<!-- Cliente -->
+<div class="overlay" id="ovCliente">
+  <div class="modal wide">
+    <div class="mhead"><h3 id="tlCliente">Nuevo cliente</h3><button class="x" data-close="ovCliente"><i class="fa-solid fa-xmark"></i></button></div>
+    <!-- Pestañas: ficha del cliente · actividades programadas -->
+    <div class="mtabs" role="tablist" id="cliTabs">
+      <button type="button" class="mtab on" role="tab" aria-selected="true" data-clitab="datos"><i class="fa-solid fa-building"></i> Datos del cliente</button>
+      <button type="button" class="mtab" role="tab" aria-selected="false" data-clitab="prog"><i class="fa-solid fa-calendar-days"></i> Programaciones <span class="mtab-state" id="cliTabProgN">0</span></button>
+    </div>
+    <div class="mbody">
+      <input type="hidden" id="clienteId" />
+      <div class="tabpane on" data-clipane="datos">
+        <div class="form-grid">
+          <div class="fl full"><label for="fClienteEmpresa">Empresa / Marca</label><input id="fClienteEmpresa" type="text" placeholder="Marca Demo S.A.C." /></div>
+          <div class="fl"><label for="fClienteCorreo">Correo</label><input id="fClienteCorreo" type="email" inputmode="email" autocomplete="off" placeholder="contacto@empresa.com" /></div>
+          <div class="fl"><label for="fClienteUsuario">Usuario</label><input id="fClienteUsuario" type="text" autocomplete="off" placeholder="marca.demo" /></div>
+          <div class="fl"><label id="lbClientePass" for="fClientePass">Contraseña</label><input id="fClientePass" type="password" autocomplete="new-password" placeholder="••••••••" /></div>
+          <div class="fl"><label for="fClienteInversion">Inversión</label><input id="fClienteInversion" type="text" placeholder="Ej. S/ 5,000 mensual" /></div>
+          <div class="fl full"><label for="fClienteDireccion">Dirección</label><input id="fClienteDireccion" type="text" placeholder="Av. / Calle, número, distrito, ciudad" /></div>
+        </div>
+        <div class="items-head" style="margin-top:16px"><span><i class="fa-solid fa-address-book"></i> Datos de contacto <span class="muted" style="font-weight:400" id="cliContN">(0 de 4)</span></span>
+          <button type="button" class="btn btn-fill btn-sm" id="btnAddContactoCli"><i class="fa-solid fa-user-plus"></i> Agregar contacto</button></div>
+        <div id="cliContactos" class="items-list"></div>
+        <div class="form-grid" style="margin-top:14px">
+          <div class="fl full"><label for="fClienteObs">Observaciones</label><textarea id="fClienteObs" rows="3" placeholder="Preferencias, acuerdos, horarios de atención…"></textarea></div>
+        </div>
+      </div>
+      <div class="tabpane" data-clipane="prog">
+        <div class="prog-form" id="progCliForm">
+          <div class="prog-form-head"><b id="progCliFormTit"><i class="fa-solid fa-calendar-plus"></i> Nueva programación</b>
+            <button type="button" class="btn btn-ghost btn-sm" id="btnProgCliCancelar" style="display:none"><i class="fa-solid fa-xmark"></i> Cancelar edición</button></div>
+          <input type="hidden" id="progCliId" />
+          <div class="form-grid">
+            <div class="fl"><label for="fProgCliTitulo">Actividad</label><input id="fProgCliTitulo" type="text" maxlength="150" placeholder="Ej. Sesión de fotos de producto" /></div>
+            <div class="fl"><label for="fProgCliFecha">Fecha</label><input id="fProgCliFecha" type="date" /></div>
+            <div class="fl full"><label for="fProgCliDesc">Descripción</label><textarea id="fProgCliDesc" rows="2" placeholder="Detalles, lugar, materiales, responsables…"></textarea></div>
+            <div class="fl full reu-campo" id="fProgCliReuCampo">
+              <label for="fProgCliReunion">Reunión virtual <span class="muted" style="font-weight:400">(opcional)</span></label>
+              <div class="reu-plat" role="group" aria-label="Plataforma de la reunión">
+                <button type="button" data-reuplat="meet"><span class="reu-logo reu-meet"><i class="fa-brands fa-google"></i></span> Google Meet</button>
+                <button type="button" data-reuplat="jitsi"><span class="reu-logo reu-jitsi"><i class="fa-solid fa-video"></i></span> Jitsi Meet</button>
+                <button type="button" data-reuplat="zoom"><span class="reu-logo reu-zoom"><i class="fa-solid fa-video"></i></span> Zoom</button>
+              </div>
+              <div class="reu-inp"><span class="reu-ic" aria-hidden="true"><i class="fa-solid fa-link"></i></span><input id="fProgCliReunion" type="url" inputmode="url" autocomplete="off" spellcheck="false" placeholder="Pega aquí el enlace de Google Meet, Jitsi Meet o Zoom" /><button type="button" class="reu-x" title="Quitar el enlace" aria-label="Quitar el enlace"><i class="fa-solid fa-xmark"></i></button></div>
+              <span class="reu-ayuda" aria-live="polite"></span>
+            </div>
+          </div>
+          <label class="acc-switch prog-share">
+            <input type="checkbox" id="fProgCliCompartir" />
+            <span class="acc-switch-ui" aria-hidden="true"></span>
+            <span class="acc-switch-txt"><b>Compartir con el equipo</b><span>Los coordinadores e integrantes asignados a este cliente la verán en el cronograma de su Resumen.</span></span>
+          </label>
+          <div class="prog-form-foot">
+            <span class="muted prog-nota-alta" id="progCliNotaAlta" style="display:none"><i class="fa-solid fa-circle-info"></i> Se guardarán al crear el cliente.</span>
+            <button type="button" class="btn btn-primary btn-sm" id="btnProgCliGuardar"><i class="fa-solid fa-plus"></i> Agregar programación</button>
+          </div>
+        </div>
+        <div class="items-head" style="margin-top:16px"><span><i class="fa-solid fa-timeline"></i> Programaciones del cliente</span>
+          <label class="chk prog-ver-real"><input type="checkbox" id="fProgCliVerReal" /> <span>Mostrar realizadas</span></label></div>
+        <div id="progCliLista" class="prog-lista"></div>
+      </div>
+    </div>
+    <div class="mfoot">
+      <button class="btn btn-ghost" data-close="ovCliente">Cancelar</button>
+      <button class="btn btn-primary" id="btnGuardarCliente"><i class="fa-solid fa-floppy-disk"></i> Guardar</button>
+    </div>
+  </div>
+</div>
+
+<!-- Respuesta del cliente a una producción reportada: aprobar, observar, solicitud, comentario o reapertura -->
+<div class="overlay" id="ovCliAccion">
+  <div class="modal">
+    <div class="mhead"><h3 id="tlCliAccion">Aprobar producción</h3><button class="x" data-close="ovCliAccion" aria-label="Cerrar"><i class="fa-solid fa-xmark"></i></button></div>
+    <div class="mbody">
+      <p class="cli-acc-prod" id="cliAccProd"></p>
+      <p class="cli-acc-ayuda" id="cliAccAyuda"></p>
+      <div class="form-grid">
+        <div class="fl full" id="cliAccAsuntoWrap"><label for="fCliAccAsunto">Asunto</label><input id="fCliAccAsunto" type="text" maxlength="150" placeholder="Ej. Versión vertical para historias" /></div>
+        <div class="fl full"><label for="fCliAccTexto" id="lbCliAccTexto">Comentario</label><textarea id="fCliAccTexto" rows="4"></textarea></div>
+        <div class="fl full" id="cliAccLinkWrap"><label for="fCliAccLink">Enlace de referencia <span class="muted" style="font-weight:400">(opcional)</span></label><input id="fCliAccLink" type="url" inputmode="url" placeholder="https://drive.google.com/…" /></div>
+      </div>
+    </div>
+    <div class="mfoot">
+      <button class="btn btn-ghost" data-close="ovCliAccion">Cancelar</button>
+      <button class="btn btn-primary" id="btnCliAccion"><i class="fa-solid fa-check"></i> Aprobar</button>
+    </div>
+  </div>
+</div>
+
+<!-- Programación de un cliente (crear / editar): administradores y coordinadores -->
+<div class="overlay" id="ovProgramacion">
+  <div class="modal">
+    <div class="mhead"><h3 id="tlProgramacion"><i class="fa-solid fa-calendar-plus"></i> Nueva programación</h3><button class="x" data-close="ovProgramacion"><i class="fa-solid fa-xmark"></i></button></div>
+    <div class="mbody">
+      <input type="hidden" id="progId" />
+      <div class="form-grid">
+        <div class="fl full" id="progClienteWrap"><label for="fProgCliente">Cliente</label><select id="fProgCliente"></select></div>
+        <div class="fl full prog-equipo" id="progEquipo"></div>
+        <div class="fl"><label for="fProgTitulo">Actividad</label><input id="fProgTitulo" type="text" maxlength="150" placeholder="Ej. Sesión de fotos de producto" /></div>
+        <div class="fl"><label for="fProgFecha">Fecha</label><input id="fProgFecha" type="date" /></div>
+        <div class="fl full"><label for="fProgDescripcion">Descripción</label><textarea id="fProgDescripcion" rows="3" placeholder="Detalles, lugar, materiales, responsables…"></textarea></div>
+        <div class="fl full reu-campo" id="fProgReuCampo">
+              <label for="fProgReunion">Reunión virtual <span class="muted" style="font-weight:400">(opcional)</span></label>
+              <div class="reu-plat" role="group" aria-label="Plataforma de la reunión">
+                <button type="button" data-reuplat="meet"><span class="reu-logo reu-meet"><i class="fa-brands fa-google"></i></span> Google Meet</button>
+                <button type="button" data-reuplat="jitsi"><span class="reu-logo reu-jitsi"><i class="fa-solid fa-video"></i></span> Jitsi Meet</button>
+                <button type="button" data-reuplat="zoom"><span class="reu-logo reu-zoom"><i class="fa-solid fa-video"></i></span> Zoom</button>
+              </div>
+              <div class="reu-inp"><span class="reu-ic" aria-hidden="true"><i class="fa-solid fa-link"></i></span><input id="fProgReunion" type="url" inputmode="url" autocomplete="off" spellcheck="false" placeholder="Pega aquí el enlace de Google Meet, Jitsi Meet o Zoom" /><button type="button" class="reu-x" title="Quitar el enlace" aria-label="Quitar el enlace"><i class="fa-solid fa-xmark"></i></button></div>
+              <span class="reu-ayuda" aria-live="polite"></span>
+            </div>
+      </div>
+      <label class="acc-switch prog-share" id="progCompartirWrap">
+        <input type="checkbox" id="fProgCompartir" />
+        <span class="acc-switch-ui" aria-hidden="true"></span>
+        <span class="acc-switch-txt"><b>Compartir con el equipo</b><span>La verán en el cronograma de su Resumen todos los coordinadores y los integrantes asignados a este cliente. Si no la compartes, solo la verán tú y la administración.</span></span>
+      </label>
+    </div>
+    <div class="mfoot">
+      <button class="btn btn-ghost" data-close="ovProgramacion">Cancelar</button>
+      <button class="btn btn-primary" id="btnGuardarProgramacion"><i class="fa-solid fa-floppy-disk"></i> Guardar programación</button>
+    </div>
+  </div>
+</div>
+
+<!-- Cronograma completo de programaciones de clientes -->
+<div class="overlay" id="ovCronograma">
+  <div class="modal wide">
+    <div class="mhead"><h3><i class="fa-solid fa-timeline"></i> Cronograma de clientes</h3><button class="x" data-close="ovCronograma"><i class="fa-solid fa-xmark"></i></button></div>
+    <div class="mbody">
+      <div class="crono-filtros">
+        <select id="fCronoCliente" aria-label="Filtrar por cliente"></select>
+        <select id="fCronoArea" aria-label="Filtrar por área" style="display:none"></select>
+        <select id="fCronoMiembro" aria-label="Filtrar por integrante" style="display:none"></select>
+        <label class="chk"><input type="checkbox" id="fCronoReal" /> <span>Incluir realizadas</span></label>
+        <button type="button" class="btn btn-fill btn-sm crono-nueva" id="btnCronoNueva" style="display:none"><i class="fa-solid fa-calendar-plus"></i> Nueva programación</button>
+      </div>
+      <div id="cronoCompleto"></div>
+    </div>
+    <div class="mfoot"><button class="btn btn-primary" data-close="ovCronograma">Cerrar</button></div>
+  </div>
+</div>
+
+<div class="overlay" id="ovInfoCliente">
+  <div class="modal wide">
+    <div class="mhead"><h3>Información del cliente</h3><button class="x" data-close="ovInfoCliente"><i class="fa-solid fa-xmark"></i></button></div>
+    <div class="mbody">
+      <input type="hidden" id="infoCliId" />
+      <div class="emp-det-head" id="infoCliHead"></div>
+      <dl class="kv" id="infoCliBase"></dl>
+      <div class="items-head" style="margin-top:6px"><span><i class="fa-solid fa-circle-plus"></i> Información adicional</span></div>
+      <div class="form-grid">
+        <div class="fl"><label>RUC / Documento</label><input id="fInfoRUC" type="text" placeholder="RUC o documento" /></div>
+        <div class="fl"><label>Teléfono de la empresa</label><input id="fInfoTel" type="text" placeholder="Teléfono" /></div>
+        <div class="fl full"><label>Sitio web</label><input id="fInfoWeb" type="text" placeholder="https://…" /></div>
+        <div class="fl full"><span class="lock-note"><i class="fa-solid fa-circle-info"></i> Correo, dirección, contactos y observaciones se editan en “Editar cliente”.</span></div>
+      </div>
+      <div class="items-head"><span><i class="fa-solid fa-list-ul"></i> Campos personalizados</span><button type="button" class="btn btn-fill btn-sm" id="btnAddInfoCampo"><i class="fa-solid fa-plus"></i> Agregar campo</button></div>
+      <div id="infoCliExtra" class="items-list"></div>
+    </div>
+    <div class="mfoot"><button class="btn btn-ghost" data-close="ovInfoCliente">Cancelar</button><button class="btn btn-primary" id="btnGuardarInfoCli"><i class="fa-solid fa-floppy-disk"></i> Guardar</button></div>
+  </div>
+</div>
+
+<div class="overlay" id="ovVerCliente">
+  <div class="modal wide">
+    <div class="mhead"><h3>Información del cliente</h3><button class="x" data-close="ovVerCliente"><i class="fa-solid fa-xmark"></i></button></div>
+    <div class="mbody" id="bodyVerCliente"></div>
+    <div class="mfoot"><button class="btn btn-ghost" data-close="ovVerCliente">Cerrar</button></div>
+  </div>
+</div>
+
+<!-- Tarea (crear) -->
+<div class="overlay" id="ovTarea">
+  <div class="modal">
+    <div class="mhead"><h3>Nueva tarea / post</h3><button class="x" data-close="ovTarea"><i class="fa-solid fa-xmark"></i></button></div>
+    <div class="mbody">
+      <div class="form-grid">
+        <div class="fl full"><label>Título del post</label><input id="fTareaTitulo" type="text" placeholder="Ej. Reel lanzamiento campaña verano" /></div>
+        <div class="fl"><label>Cliente</label><select id="fTareaCliente"></select></div>
+        <div class="fl" id="tareaRespWrap"><label for="fTareaDisenador">Responsable</label><select id="fTareaDisenador"></select>
+          <label class="chk tarea-todos" id="tareaTodosWrap" style="display:none"><input type="checkbox" id="fTareaTodos" /> <span><b>Todos</b><small>La verán todos los integrantes de tu área asignados al cliente</small></span></label>
+        </div>
+        <div class="fl tarea-yoresp" id="tareaYoResp" style="display:none"><label>Responsable</label>
+          <div class="tarea-yoresp-box"><i class="fa-solid fa-user-check"></i> <span>Tú serás el responsable</span></div>
+        </div>
+        <div class="fl full tarea-sinresp" id="tareaSinResp" style="display:none">
+          <div class="tarea-sinresp-msg"><i class="fa-solid fa-triangle-exclamation"></i>
+            <span id="tareaSinRespTxt"><b>Este cliente no tiene responsables asignados.</b> Asígnale un integrante de tu equipo para poder crear la producción.</span></div>
+          <div class="tarea-sinresp-row" id="tareaAsigRapida">
+            <select id="fTareaAsigMiembro" aria-label="Integrante a asignar"></select>
+            <button type="button" class="btn btn-fill btn-sm" id="btnTareaAsignar"><i class="fa-solid fa-user-plus"></i> Asignar al cliente</button>
+          </div>
+        </div>
+        <div class="fl"><label>Fecha límite</label><input id="fTareaFecha" type="date" /></div>
+        <div class="fl full"><label>Descripción / brief</label><textarea id="fTareaDesc" placeholder="Indicaciones para el responsable…"></textarea></div>
+        <div class="fl full"><label id="lbTareaComp">Compartir vista con <span class="muted" style="font-weight:400">(opcional, varios)</span></label>
+          <div class="chk-list" id="fTareaCompartir"></div>
+          <span class="lock-note" id="tareaCompNota"><i class="fa-solid fa-circle-info"></i> Al compartir con un área la verán su Jefe y los integrantes de esa área asignados al cliente.</span>
+        </div>
+      </div>
+    </div>
+    <div class="mfoot">
+      <button class="btn btn-ghost" data-close="ovTarea">Cancelar</button>
+      <button class="btn btn-primary" id="btnGuardarTarea"><i class="fa-solid fa-clapperboard"></i> Crear tarea</button>
+    </div>
+  </div>
+</div>
+
+<!-- Producción por aprobación (coordinador sin área → Jefe de Área) -->
+<div class="overlay" id="ovTareaAprob">
+  <div class="modal">
+    <div class="mhead"><h3 id="tlTareaAprob">Nueva producción</h3><button class="x" data-close="ovTareaAprob" aria-label="Cerrar"><i class="fa-solid fa-xmark"></i></button></div>
+    <div class="mbody">
+      <div class="ta-aviso" id="taAviso"></div>
+      <div class="form-grid">
+        <div class="fl full" data-ta="titulo"><label for="fTaTitulo">Título de la producción</label><input id="fTaTitulo" type="text" maxlength="200" placeholder="Ej. Spot navideño 30 s" /></div>
+        <div class="fl" data-ta="cliente"><label for="fTaCliente">Cliente</label><select id="fTaCliente"></select></div>
+        <div class="fl" data-ta="jefe"><label for="fTaJefe">Enviar la consulta a</label><select id="fTaJefe"></select><span class="lock-note" id="taJefeNota"></span></div>
+        <div class="fl" data-ta="fecha"><label for="fTaFecha" id="lbTaFecha">Fecha propuesta</label><input id="fTaFecha" type="date" /><span class="lock-note" id="taFechaNota"></span></div>
+        <div class="fl" data-ta="responsable"><label for="fTaResp">Responsable <span class="muted" style="font-weight:400">(opcional)</span></label><select id="fTaResp"></select><span class="lock-note" id="taRespNota"></span></div>
+        <div class="fl" data-ta="estado"><label for="fTaEstado">Estado</label><select id="fTaEstado"></select></div>
+        <div class="fl full" data-ta="link"><label for="fTaLink">Link del material <span class="muted" style="font-weight:400">(opcional · Drive, Dropbox, WeTransfer…)</span></label><input id="fTaLink" type="url" inputmode="url" placeholder="https://drive.google.com/…" /></div>
+        <div class="fl full" data-ta="desc"><label for="fTaDesc">Descripción / brief</label><textarea id="fTaDesc" placeholder="Indicaciones para el equipo…"></textarea></div>
+        <div class="fl full" data-ta="areas"><label>Compartir con otras áreas <span class="muted" style="font-weight:400">(opcional)</span></label>
+          <div class="chk-list" id="fTaAreas"></div>
+          <span class="lock-note"><i class="fa-solid fa-circle-info"></i> Una vez aprobada, la verán sus coordinadores y los integrantes que tengan asignado el cliente.</span>
+        </div>
+      </div>
+    </div>
+    <div class="mfoot">
+      <button class="btn btn-ghost" data-close="ovTareaAprob">Cancelar</button>
+      <button class="btn btn-primary" id="btnTaGuardar"><i class="fa-solid fa-paper-plane"></i> Enviar a aprobación</button>
+    </div>
+  </div>
+</div>
+
+<!-- Reasignar tarea a otro integrante del área -->
+<div class="overlay" id="ovReasignar">
+  <div class="modal">
+    <div class="mhead"><h3><i class="fa-solid fa-people-arrows"></i> Reasignar tarea</h3><button class="x" data-close="ovReasignar" aria-label="Cerrar"><i class="fa-solid fa-xmark"></i></button></div>
+    <div class="mbody">
+      <div class="rs-info" id="rsInfo"></div>
+      <p class="rs-ayuda"><i class="fa-solid fa-circle-info"></i><span>Elige a otro integrante de <b id="rsArea">tu área</b>. Mientras esté reasignada, solo él o ella verá y trabajará esta tarea; el integrante asignado a la marca dejará de verla hasta que quites la reasignación.</span></p>
+      <div class="rs-lista" id="rsLista" role="radiogroup" aria-label="Integrantes del área"></div>
+    </div>
+    <div class="mfoot">
+      <button class="btn btn-ghost" data-close="ovReasignar">Cancelar</button>
+      <button class="btn btn-ghost" id="btnRsQuitar" style="display:none"><i class="fa-solid fa-rotate-left"></i> Quitar reasignación</button>
+      <button class="btn btn-primary" id="btnRsGuardar" disabled><i class="fa-solid fa-people-arrows"></i> Reasignar</button>
+    </div>
+  </div>
+</div>
+
+<!-- Mis Actividades (crear / editar) -->
+<div class="overlay" id="ovMiActividad">
+  <div class="modal">
+    <div class="mhead"><h3 id="tlMiActividad">Nueva actividad</h3><button class="x" data-close="ovMiActividad"><i class="fa-solid fa-xmark"></i></button></div>
+    <div class="mbody">
+      <input type="hidden" id="miActId" />
+      <div class="form-grid">
+        <div class="fl full"><label>Título</label><input id="fMiActTitulo" type="text" placeholder="Ej. Plan de contenidos de marzo" /></div>
+        <div class="fl" id="wrapMiActResp" style="display:none"><label>Coordinador responsable</label><select id="fMiActResp"></select></div>
+        <div class="fl"><label>Fecha límite</label><input id="fMiActFecha" type="date" /></div>
+        <div class="fl"><label for="fMiActCliente">Marca / cliente <span class="muted" style="font-weight:400">(opcional)</span></label><select id="fMiActCliente"></select></div>
+        <div class="fl"><label>Estado</label>
+          <select id="fMiActEstado">
+            <option value="Pendiente">Pendiente</option>
+            <option value="En Progreso">En Progreso</option>
+            <option value="Finalizado">Finalizado</option>
+          </select>
+        </div>
+        <div class="fl full"><label>Descripción</label><textarea id="fMiActDesc" placeholder="Detalle de la actividad…"></textarea></div>
+        <div class="fl full"><label>Compartir con <span class="muted" style="font-weight:400">(tu equipo de área y administradores)</span></label>
+          <div id="fMiActCompartir"></div>
+        </div>
+        <div class="fl full" id="wrapMiActVid"><label>Video <span class="muted" style="font-weight:400">(opcional · los participantes podrán cambiarlo desde Avances)</span></label>
+          <div class="dropzone" id="dropMiActVid" role="button" tabindex="0"><i class="fa-solid fa-video"></i> Adjuntar video (máx. 150 MB)<div id="previewMiActVid"></div></div>
+          <input type="file" id="fileMiActVid" accept="video/*" hidden />
+        </div>
+      </div>
+    </div>
+    <div class="mfoot">
+      <button class="btn btn-ghost" data-close="ovMiActividad">Cancelar</button>
+      <button class="btn btn-primary" id="btnGuardarMiActividad"><i class="fa-solid fa-check"></i> Guardar</button>
+    </div>
+  </div>
+</div>
+
+<!-- Mis Actividades (crear / editar) END -->
+
+<!-- Mis Actividades · avances (autor, responsable y personas con quienes se compartió) -->
+<div class="overlay" id="ovAvancesInt">
+  <div class="modal wide">
+    <div class="mhead"><h3 id="tlAvancesInt"><i class="fa-solid fa-list-check"></i> Avances</h3><button class="x" data-close="ovAvancesInt"><i class="fa-solid fa-xmark"></i></button></div>
+    <div class="mbody">
+      <input type="hidden" id="avIntId" />
+      <div class="avint-resumen" id="avIntResumen"></div>
+      <div class="avint-video" id="avIntVideo" style="display:none"></div>
+      <input type="file" id="fileAvIntVid" accept="video/*" hidden />
+      <div class="avint-form" id="avIntForm">
+        <div class="fl full"><label for="fAvIntTexto">Registrar avance</label>
+          <textarea id="fAvIntTexto" rows="3" maxlength="4000" placeholder="¿Qué se avanzó? Describe lo realizado, pendientes o acuerdos…"></textarea></div>
+        <div class="items-head"><span><i class="fa-brands fa-google-drive"></i> Links de Drive / archivos <span class="muted" style="font-weight:400">(opcional · Drive, Docs, Dropbox…)</span></span>
+          <button type="button" class="btn btn-fill btn-sm" id="btnAvIntAddLink"><i class="fa-solid fa-plus"></i> Agregar enlace</button></div>
+        <div id="avIntLinks" class="items-list"></div>
+        <div class="avint-form-foot">
+          <button type="button" class="btn btn-primary" id="btnAvIntGuardar"><i class="fa-solid fa-paper-plane"></i> Registrar avance</button>
+        </div>
+      </div>
+      <div class="avint-cerrada" id="avIntCerrada" style="display:none"></div>
+      <div class="items-head" style="margin-top:20px"><span><i class="fa-solid fa-clock-rotate-left"></i> Historial de avances</span><span class="muted" id="avIntN" style="font-size:.8rem;font-weight:500"></span></div>
+      <div id="avIntLista" class="avint-lista"></div>
+    </div>
+    <div class="mfoot"><button class="btn btn-primary" data-close="ovAvancesInt">Cerrar</button></div>
+  </div>
+</div>
+
+<!-- Actividades internas de un miembro (Resumen de administradores) -->
+<div class="overlay" id="ovIntMiembro">
+  <div class="modal wide">
+    <div class="mhead"><h3 id="tlIntMiembro"><i class="fa-solid fa-list-check"></i> Actividades internas</h3><button class="x" data-close="ovIntMiembro" aria-label="Cerrar"><i class="fa-solid fa-xmark"></i></button></div>
+    <div class="mbody">
+      <div class="im-head" id="imHead"></div>
+      <div class="im-filtros" id="imFiltros"></div>
+      <div id="imLista"></div>
+      <div class="im-pag" id="imPag"></div>
+    </div>
+    <div class="mfoot"><button class="btn btn-primary" data-close="ovIntMiembro">Cerrar</button></div>
+  </div>
+</div>
+
+<!-- Nueva actividad grupal -->
+<div class="overlay" id="ovNuevaGrupal">
+  <div class="modal">
+    <div class="mhead"><h3>Nueva actividad grupal</h3><button class="x" data-close="ovNuevaGrupal"><i class="fa-solid fa-xmark"></i></button></div>
+    <div class="mbody">
+      <div class="form-grid">
+        <div class="fl full"><label>Título</label><input id="fGrupTitulo" type="text" placeholder="Ej. Campaña de aniversario" /></div>
+        <div class="fl full"><label>Descripción <span class="muted" style="font-weight:400">(opcional)</span></label><textarea id="fGrupDesc" placeholder="Tema de la conversación…"></textarea></div>
+        <div class="fl full"><label for="fGrupFecha">Fecha límite <span class="muted" style="font-weight:400;text-transform:none">(opcional)</span></label><input id="fGrupFecha" type="date" />
+          <span class="field-hint"><i class="fa-regular fa-bell"></i> Al llegar la fecha, los participantes reciben el aviso de vencimiento.</span></div>
+        <div class="fl full"><label>Participantes <span class="muted" style="font-weight:400">(administradores, coordinadores e integrantes de área)</span></label>
+          <div class="searchbox" style="margin-bottom:8px"><i class="fa-solid fa-magnifying-glass"></i><input id="fGrupBuscar" type="text" placeholder="Buscar por nombre…" /></div>
+          <div id="fGrupParticipantes" class="chk-list"></div>
+        </div>
+      </div>
+    </div>
+    <div class="mfoot">
+      <button class="btn btn-ghost" data-close="ovNuevaGrupal">Cancelar</button>
+      <button class="btn btn-primary" id="btnCrearGrupal"><i class="fa-solid fa-check"></i> Crear</button>
+    </div>
+  </div>
+</div>
+
+<!-- Chat de actividad grupal -->
+<div class="overlay" id="ovChatGrupal">
+  <div class="modal modal-chat">
+    <div class="mhead">
+      <div style="min-width:0;flex:1">
+        <h3 id="chatGrupTitulo" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">Actividad</h3>
+        <div class="muted" id="chatGrupSub" style="font-size:.76rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis"></div>
+      </div>
+      <button class="btn btn-ghost btn-sm" id="btnFinalizarGrupal" style="display:none"><i class="fa-solid fa-flag-checkered"></i> Finalizar</button>
+      <button class="btn btn-ghost btn-sm" id="btnReabrirGrupal" style="display:none"><i class="fa-solid fa-rotate-left"></i> Reabrir</button>
+      <button class="x" data-close="ovChatGrupal"><i class="fa-solid fa-xmark"></i></button>
+    </div>
+    <div class="chat-msgs" id="chatGrupMsgs"></div>
+    <div class="chat-rec" id="chatGrupRec" style="display:none">
+      <span class="rec-dot"></span><span id="chatGrupRecTime">Grabando… 0:00</span>
+      <div style="flex:1"></div>
+      <button class="btn btn-ghost btn-sm" id="btnGrupRecCancel"><i class="fa-solid fa-trash"></i> Cancelar</button>
+      <button class="btn btn-primary btn-sm" id="btnGrupRecSend"><i class="fa-solid fa-paper-plane"></i> Enviar</button>
+    </div>
+    <div class="chat-linkbar" id="chatLinkBar" hidden>
+      <i class="fa-brands fa-google-drive"></i>
+      <input id="fGrupLinkUrl" type="url" inputmode="url" placeholder="Pega el link de Drive (https://drive.google.com/…)" aria-label="Link de Drive" autocomplete="off" />
+      <input id="fGrupLinkNom" type="text" maxlength="150" placeholder="Nombre (opcional)" aria-label="Nombre del material" autocomplete="off" />
+      <button class="btn btn-ghost btn-sm" id="btnGrupLinkCancelar" type="button">Cancelar</button>
+      <button class="btn btn-primary btn-sm" id="btnGrupLinkEnviar" type="button"><i class="fa-solid fa-paper-plane"></i> Compartir</button>
+    </div>
+    <div class="chat-composer" id="chatGrupComposer">
+      <button class="chat-ic" id="btnGrupImagen" title="Imagen"><i class="fa-solid fa-image"></i></button>
+      <button class="chat-ic" id="btnGrupLink" title="Compartir link de Drive" aria-label="Compartir link de Drive"><i class="fa-solid fa-link"></i></button>
+      <button class="chat-ic" id="btnGrupVoz" title="Nota de voz"><i class="fa-solid fa-microphone"></i></button>
+      <input id="fGrupMsg" type="text" placeholder="Escribe un mensaje…" autocomplete="off" />
+      <button class="chat-ic chat-send" id="btnGrupEnviar" title="Enviar"><i class="fa-solid fa-paper-plane"></i></button>
+      <input type="file" id="fileGrupImagen" accept="image/*" hidden />
+      <input type="file" id="fileGrupVoz" accept="audio/*" hidden />
+    </div>
+    <div class="chat-cerrado" id="chatGrupCerrado" style="display:none"><i class="fa-solid fa-lock"></i> Actividad finalizada · no se pueden enviar más mensajes</div>
+  </div>
+</div>
+<!-- Progreso (diseñador) -->
+<div class="overlay" id="ovProgreso">
+  <div class="modal wide">
+    <div class="mhead"><h3 id="tlProgreso">Actualizar avance</h3><button class="x" data-close="ovProgreso"><i class="fa-solid fa-xmark"></i></button></div>
+    <div class="mbody">
+      <input type="hidden" id="progresoId" />
+      <div class="form-grid">
+        <div class="fl full prog-nota" id="progRolNote" style="display:none"></div>
+        <div class="fl" id="wrapEstadoProg"><label>Estado de la tarea</label>
+          <select id="fProgEstado">
+            <option value="Pendiente">Pendiente</option>
+            <option value="En Progreso">En Progreso</option>
+            <option value="Finalizado">Finalizado</option>
+          </select>
+        </div>
+        <div class="fl full" id="wrapRedesProg"><label>Enlace del post por red social</label>
+          <div class="redes-grid">
+            <div class="red-input red-tk"><span class="red-ic"><i class="fa-brands fa-tiktok"></i></span><input id="fProgLTiktok" type="url" placeholder="Enlace en TikTok" /></div>
+            <div class="red-input red-ig"><span class="red-ic"><i class="fa-brands fa-instagram"></i></span><input id="fProgLInstagram" type="url" placeholder="Enlace en Instagram" /></div>
+            <div class="red-input red-fb"><span class="red-ic"><i class="fa-brands fa-facebook-f"></i></span><input id="fProgLFacebook" type="url" placeholder="Enlace en Facebook" /></div>
+            <div class="red-input red-yt"><span class="red-ic"><i class="fa-brands fa-youtube"></i></span><input id="fProgLYoutube" type="url" placeholder="Enlace en YouTube" /></div>
+          </div>
+          <span class="lock-note"><i class="fa-solid fa-circle-info"></i> Escribe la dirección de la publicación en cada red donde se publicó.</span>
+        </div>
+        <div class="fl full"><label>Acciones realizadas</label><textarea id="fProgAcciones" placeholder="Escribe aquí qué se hizo en este avance…"></textarea>
+          <span class="lock-note" id="accUltimaNote" style="display:none"></span></div>
+        <div class="fl full">
+          <div class="lk-ed" data-lk="prog">
+            <div class="items-head"><span><i class="fa-brands fa-google-drive"></i> Links de Drive <span class="muted" style="font-weight:400">(opcional · materiales en Drive, Docs…)</span></span>
+              <button type="button" class="btn btn-fill btn-sm lk-add"><i class="fa-solid fa-plus"></i> Agregar link</button></div>
+            <div class="items-list lk-list"></div>
+          </div>
+        </div>
+        <div class="fl full"><label>Descripción del post publicado</label><textarea id="fProgDesc" placeholder="Texto / copy final del post…"></textarea>
+          <span class="lock-note" id="descLockNote" style="display:none"><i class="fa-solid fa-lock"></i> Solo el coordinador que registró la actividad puede editar este campo.</span>
+        </div>
+        <div class="fl full" id="wrapLinkProg"><label>Enlace del post</label><input id="fProgLink" type="url" placeholder="https://instagram.com/p/…" /></div>
+        <div class="fl full" id="wrapPortadaProg">
+          <label>Portada (imagen)</label>
+          <div class="dropzone" id="dropPortada">
+            <i class="fa-solid fa-cloud-arrow-up"></i> Haz clic para subir una imagen (máx. 5 MB)
+            <div id="previewPortada"></div>
+          </div>
+          <input type="file" id="filePortada" accept="image/*" hidden />
+        </div>
+        <div class="fl full" id="wrapVideoProg" style="display:none">
+          <label>Video del post <span class="muted" style="font-weight:400">(mp4 · disponible al finalizar)</span></label>
+          <div class="dropzone" id="dropVideo">
+            <i class="fa-solid fa-film"></i> Haz clic para subir un video mp4 (máx. 150 MB)
+            <div id="previewVideo"></div>
+          </div>
+          <input type="file" id="fileVideo" accept="video/mp4,video/*" hidden />
+          <span class="lock-note"><i class="fa-solid fa-circle-info"></i> El video se elimina automáticamente al pasar la actividad a Publicado.</span>
+        </div>
+      </div>
+    </div>
+    <div class="mfoot">
+      <button class="btn btn-ghost" data-close="ovProgreso">Cancelar</button>
+      <button class="btn btn-primary" id="btnGuardarProgreso"><i class="fa-solid fa-floppy-disk"></i> Guardar avance</button>
+    </div>
+  </div>
+</div>
+
+<!-- Asignar cliente -->
+<div class="overlay" id="ovAsignar">
+  <div class="modal">
+    <div class="mhead"><h3 id="tlAsignar">Asignar cliente a un integrante</h3><button class="x" data-close="ovAsignar"><i class="fa-solid fa-xmark"></i></button></div>
+    <div class="mbody">
+      <div class="form-grid">
+        <div class="fl full"><label>Cliente</label><select id="fAsigCliente"></select></div>
+        <div class="fl full"><label for="fAsigDisenador" id="lbAsigDis">Integrante del área</label><select id="fAsigDisenador"></select>
+          <span class="lock-note" id="asigNota"></span></div>
+      </div>
+    </div>
+    <div class="mfoot">
+      <button class="btn btn-ghost" data-close="ovAsignar">Cancelar</button>
+      <button class="btn btn-primary" id="btnGuardarAsignacion"><i class="fa-solid fa-link"></i> Asignar</button>
+    </div>
+  </div>
+</div>
+
+<!-- Solicitud (crear) -->
+<div class="overlay" id="ovSolicitud">
+  <div class="modal">
+    <div class="mhead"><h3 id="tlSolicitud">Nueva solicitud interna</h3><button class="x" data-close="ovSolicitud"><i class="fa-solid fa-xmark"></i></button></div>
+    <div class="mbody">
+      <div class="form-grid">
+        <div class="fl full" id="solProdBox" style="display:none"></div>
+        <div class="fl full" id="solParaWrap">
+          <label for="fSolBuscarDest">Para <span class="muted" style="font-weight:400">(uno o varios destinatarios)</span></label>
+          <div class="dest-pick">
+            <div class="dest-sel" id="solDestSel" aria-live="polite"></div>
+            <div class="searchbox dest-buscar">
+              <i class="fa-solid fa-magnifying-glass"></i>
+              <input id="fSolBuscarDest" type="text" placeholder="Buscar por nombre, cargo o rol…" autocomplete="off" />
+            </div>
+            <div class="dest-list" id="fSolDestinos" role="group" aria-label="Destinatarios"></div>
+          </div>
+        </div>
+        <div class="fl full"><label>Asunto</label><input id="fSolAsunto" type="text" placeholder="Ej. Necesito el material grabado del cliente X" /></div>
+        <div class="fl full"><label>Descripción</label><textarea id="fSolDesc" placeholder="Detalla tu solicitud…"></textarea></div>
+        <div class="fl full">
+          <div class="lk-ed" data-lk="solnew">
+            <div class="items-head"><span><i class="fa-brands fa-google-drive"></i> Links de Drive <span class="muted" style="font-weight:400">(opcional · materiales en Drive, Docs…)</span></span>
+              <button type="button" class="btn btn-fill btn-sm lk-add"><i class="fa-solid fa-plus"></i> Agregar link</button></div>
+            <div class="items-list lk-list"></div>
+          </div>
+        </div>
+        <div class="fl full"><label>Adjuntar imágenes <span class="muted" style="font-weight:400">(hasta 10, opcional)</span></label>
+          <div class="dropzone" id="dropSolImg"><i class="fa-solid fa-images"></i> Imágenes (máx. 5 MB c/u)</div>
+          <input type="file" id="fileSolImg" accept="image/*" multiple hidden />
+          <div class="galeria" id="galSolImg"></div>
+        </div>
+        <div class="fl"><label>Adjuntar video <span class="muted" style="font-weight:400">(opcional)</span></label>
+          <div class="dropzone" id="dropSolVid"><i class="fa-solid fa-video"></i> Video (máx. 150 MB)<div id="previewSolVid"></div></div>
+          <input type="file" id="fileSolVid" accept="video/*" hidden />
+        </div>
+      </div>
+    </div>
+    <div class="mfoot">
+      <button class="btn btn-ghost" data-close="ovSolicitud">Cancelar</button>
+      <button class="btn btn-primary" id="btnGuardarSolicitud"><i class="fa-solid fa-paper-plane"></i> Enviar</button>
+    </div>
+  </div>
+</div>
+
+<!-- Reabrir solicitud (marcar pendiente con nota) -->
+<!-- Atender solicitud con respuesta: comentario + imagen + video -->
+<div class="overlay" id="ovAtender">
+  <div class="modal">
+    <div class="mhead"><h3><i class="fa-solid fa-check"></i> Responder solicitud</h3><button class="x" data-close="ovAtender"><i class="fa-solid fa-xmark"></i></button></div>
+    <div class="mbody">
+      <input type="hidden" id="atenderId" />
+      <p class="muted" style="margin-bottom:14px;font-size:.88rem">Puedes responder con un comentario y adjuntar una imagen y/o un video antes de marcarla como atendida.</p>
+      <div class="form-grid">
+        <div class="fl full"><label for="fAtComentario">Respuesta <span class="muted" style="font-weight:400">(opcional)</span></label><textarea id="fAtComentario" placeholder="Escribe la respuesta o detalla lo realizado…"></textarea></div>
+        <div class="fl full"><label>Adjuntar imágenes <span class="muted" style="font-weight:400">(hasta 10, opcional)</span></label>
+          <div class="dropzone" id="dropAtImg"><i class="fa-solid fa-images"></i> Imágenes (máx. 5 MB c/u)</div>
+          <input type="file" id="fileAtImg" accept="image/*" multiple hidden />
+          <div class="galeria" id="galAtImg"></div>
+        </div>
+        <div class="fl"><label>Adjuntar video <span class="muted" style="font-weight:400">(opcional)</span></label>
+          <div class="dropzone" id="dropAtVid"><i class="fa-solid fa-video"></i> Video (máx. 150 MB)<div id="previewAtVid"></div></div>
+          <input type="file" id="fileAtVid" accept="video/*" hidden />
+        </div>
+      </div>
+    </div>
+    <div class="mfoot">
+      <button class="btn btn-ghost" data-close="ovAtender">Cancelar</button>
+      <button class="btn btn-primary" id="btnConfirmarAtender"><i class="fa-solid fa-paper-plane"></i> Enviar respuesta</button>
+    </div>
+  </div>
+</div>
+
+<div class="overlay" id="ovReabrir">
+  <div class="modal">
+    <div class="mhead"><h3>Reabrir como pendiente</h3><button class="x" data-close="ovReabrir"><i class="fa-solid fa-xmark"></i></button></div>
+    <div class="mbody">
+      <input type="hidden" id="reabrirId" />
+      <p class="muted" style="margin-bottom:14px;font-size:.88rem">Esta solicitud fue marcada como atendida. Indica qué quedó pendiente para devolverla al destinatario.</p>
+      <div class="fl"><label>¿Qué falta por completar?</label><textarea id="fReabrirNota" placeholder="Describe lo que aún falta…"></textarea></div>
+      <div class="form-grid" style="margin-top:12px">
+        <div class="fl"><label>Adjuntar imágenes <span class="muted" style="font-weight:400">(hasta 10, opcional)</span></label>
+          <div class="dropzone" id="dropReabImg"><i class="fa-solid fa-images"></i> Imágenes (máx. 5 MB c/u)</div>
+          <input type="file" id="fileReabImg" accept="image/*" multiple hidden />
+          <div class="galeria" id="galReabImg"></div>
+        </div>
+        <div class="fl"><label>Adjuntar video <span class="muted" style="font-weight:400">(opcional)</span></label>
+          <div class="dropzone" id="dropReabVid"><i class="fa-solid fa-video"></i> Video (máx. 150 MB)<div id="previewReabVid"></div></div>
+          <input type="file" id="fileReabVid" accept="video/*" hidden />
+        </div>
+      </div>
+    </div>
+    <div class="mfoot">
+      <button class="btn btn-ghost" data-close="ovReabrir">Cancelar</button>
+      <button class="btn btn-primary" id="btnGuardarReabrir"><i class="fa-solid fa-rotate-left"></i> Reabrir</button>
+    </div>
+  </div>
+</div>
+
+<!-- Detalle de post (cliente) -->
+<!-- Visor emergente de adjuntos (imagen / reproductor de video) -->
+<div class="overlay" id="ovVisor">
+  <div class="modal wide">
+    <div class="mhead"><h3 id="tlVisor">Visor</h3><button class="x" data-close="ovVisor"><i class="fa-solid fa-xmark"></i></button></div>
+    <div class="mbody" id="bodyVisor"></div>
+    <div class="mfoot" id="footVisor"></div>
+  </div>
+</div>
+
+<!-- Almacenamiento: historial de una PC -->
+<div class="overlay" id="ovAlmHist">
+  <div class="modal wide">
+    <div class="mhead"><h3 id="tlAlmHist">Historial de almacenamiento</h3><button class="x" data-close="ovAlmHist"><i class="fa-solid fa-xmark"></i></button></div>
+    <div class="mbody">
+      <div class="alm-rangos" id="almRangos" role="group" aria-label="Rango de días">
+        <button type="button" class="chip" data-almdias="7">7 días</button>
+        <button type="button" class="chip on" data-almdias="30">30 días</button>
+        <button type="button" class="chip" data-almdias="90">90 días</button>
+        <button type="button" class="chip" data-almdias="365">1 año</button>
+      </div>
+      <div id="almHistBody"></div>
+    </div>
+    <div class="mfoot"><button class="btn btn-ghost" data-close="ovAlmHist">Cerrar</button></div>
+  </div>
+</div>
+
+<!-- Almacenamiento: alta / edición de PC (SuperAdmin) -->
+<div class="overlay" id="ovAlmEquipo">
+  <div class="modal">
+    <div class="mhead"><h3 id="tlAlmEquipo">Agregar PC</h3><button class="x" data-close="ovAlmEquipo"><i class="fa-solid fa-xmark"></i></button></div>
+    <div class="mbody">
+      <input type="hidden" id="almEqId" />
+      <div class="form-grid">
+        <div class="fl full"><label for="almEqNombre">Nombre de la PC</label><input id="almEqNombre" type="text" maxlength="80" placeholder="Ej. Servidor de archivos" /></div>
+        <div class="fl full"><label for="almEqUbic">Ubicación <span class="muted" style="font-weight:400">(opcional)</span></label><input id="almEqUbic" type="text" maxlength="120" placeholder="Ej. Sala de edición · rack 1" /></div>
+      </div>
+      <p class="alm-cfg-nota" id="almEqNota"><i class="fa-solid fa-circle-info"></i> Al guardarla se genera su clave secreta y el script para instalar en esa PC.</p>
+    </div>
+    <div class="mfoot">
+      <button class="btn btn-ghost" data-close="ovAlmEquipo">Cancelar</button>
+      <button class="btn btn-primary" id="btnAlmGuardarEq"><i class="fa-solid fa-floppy-disk"></i> Guardar</button>
+    </div>
+  </div>
+</div>
+
+<!-- Almacenamiento: script del agente (la clave solo se muestra aquí) -->
+<div class="overlay" id="ovAlmScript">
+  <div class="modal wide">
+    <div class="mhead"><h3 id="tlAlmScript">Script de la PC</h3><button class="x" data-close="ovAlmScript"><i class="fa-solid fa-xmark"></i></button></div>
+    <div class="mbody" id="almScriptBody"></div>
+    <div class="mfoot">
+      <button class="btn btn-ghost" id="btnAlmCopiarScript" type="button"><i class="fa-regular fa-copy"></i> Copiar script</button>
+      <button class="btn btn-primary" id="btnAlmDescargarScript" type="button"><i class="fa-solid fa-download"></i> Descargar .ps1</button>
+    </div>
+  </div>
+</div>
+
+<!-- Solicitudes relacionadas a una actividad -->
+<div class="overlay" id="ovSolActividad">
+  <div class="modal wide">
+    <div class="mhead"><h3 id="tlSolAct">Solicitudes de la producción</h3><button class="x" data-close="ovSolActividad"><i class="fa-solid fa-xmark"></i></button></div>
+    <div class="mbody" id="bodySolAct"><!-- contenido inyectado --></div>
+    <div class="mfoot">
+      <button class="btn btn-ghost" data-close="ovSolActividad">Cerrar</button>
+      <button class="btn btn-primary" id="btnSolActNueva"><i class="fa-solid fa-plus"></i> Nueva solicitud</button>
+    </div>
+  </div>
+</div>
+
+<div class="overlay" id="ovDetalle">
+  <div class="modal wide">
+    <div class="mhead"><h3 id="tlDetalle">Detalle del post</h3><button class="x" data-close="ovDetalle"><i class="fa-solid fa-xmark"></i></button></div>
+    <div class="mbody" id="bodyDetalle"><!-- contenido inyectado --></div>
+    <div class="mfoot">
+      <button class="btn btn-ghost" data-close="ovDetalle">Cerrar</button>
+      <a class="btn btn-fill" id="btnAbrirPost" target="_blank" rel="noopener" style="display:none"><i class="fa-solid fa-arrow-up-right-from-square"></i> Ver publicación</a>
+    </div>
+  </div>
+</div>
+
+<!-- Confirmación genérica -->
+<!-- Solicitud completa (desde las vistas Tabla, Lista y Miniaturas) -->
+<div class="overlay" id="ovVerSolicitud">
+  <div class="modal wide">
+    <div class="mhead"><h3><i class="fa-solid fa-inbox"></i> Solicitud</h3><button class="x" data-close="ovVerSolicitud"><i class="fa-solid fa-xmark"></i></button></div>
+    <div class="mbody" id="bodyVerSolicitud"></div>
+    <div class="mfoot"><button class="btn btn-primary" data-close="ovVerSolicitud">Cerrar</button></div>
+  </div>
+</div>
+
+<!-- Alerta emergente (p. ej. archivo que ya no existe) -->
+<div class="overlay" id="ovAlerta">
+  <div class="modal modal-alerta">
+    <div class="mbody alerta-body">
+      <span class="alerta-ic" id="alertaIc"><i class="fa-solid fa-file-circle-xmark"></i></span>
+      <h3 id="alertaTitulo">El archivo ya no existe</h3>
+      <p id="alertaTexto"></p>
+    </div>
+    <div class="mfoot"><button class="btn btn-primary" id="btnAlertaOk" data-close="ovAlerta">Entendido</button></div>
+  </div>
+</div>
+
+<div class="overlay" id="ovConfirm">
+  <div class="modal">
+    <div class="mhead"><h3 id="confTitulo">Confirmar</h3><button class="x" data-close="ovConfirm"><i class="fa-solid fa-xmark"></i></button></div>
+    <div class="mbody"><p id="confTexto" style="color:var(--ink-soft);font-size:.94rem">¿Deseas continuar?</p></div>
+    <div class="mfoot">
+      <button class="btn btn-ghost" data-close="ovConfirm">Cancelar</button>
+      <button class="btn btn-danger" id="btnConfirmOk"><i class="fa-solid fa-check"></i> Confirmar</button>
+    </div>
+  </div>
+</div>
+
+<!-- ======= Modales de Contabilidad ======= -->
+<div class="overlay" id="ovContProducto">
+  <div class="modal">
+    <div class="mhead"><h3 id="tlContProducto">Nuevo producto/servicio</h3><button class="x" data-close="ovContProducto"><i class="fa-solid fa-xmark"></i></button></div>
+    <div class="mbody">
+      <input type="hidden" id="cprodId" />
+      <div class="form-grid">
+        <div class="fl full"><label>Descripción</label><input id="fCprodDesc" type="text" placeholder="Laptop, Hosting web…" /></div>
+        <div class="fl full"><label>Uso</label><input id="fCprodUso" type="text" placeholder="¿Para qué se utiliza?" /></div>
+        <div class="fl"><label>Categoría</label><select id="fCprodCat"><option value="Producto">Producto</option><option value="Servicio">Servicio</option></select></div>
+        <div class="fl"><label>Costo base</label><input id="fCprodCosto" type="number" min="0" step="0.01" placeholder="0.00" /></div>
+      </div>
+    </div>
+    <div class="mfoot"><button class="btn btn-ghost" data-close="ovContProducto">Cancelar</button><button class="btn btn-primary" id="btnGuardarContProducto"><i class="fa-solid fa-floppy-disk"></i> Guardar</button></div>
+  </div>
+</div>
+
+<div class="overlay" id="ovContCompra">
+  <div class="modal wide">
+    <div class="mhead"><h3 id="tlContCompra">Nueva compra</h3><button class="x" data-close="ovContCompra"><i class="fa-solid fa-xmark"></i></button></div>
+    <div class="mbody">
+      <input type="hidden" id="ccompraId" />
+      <div class="form-grid">
+        <div class="fl"><label>Fecha</label><input id="fCcompraFecha" type="date" /></div>
+        <div class="fl"><label>Documento de referencia</label><input id="fCcompraDoc" type="text" placeholder="FC-001" /></div>
+        <div class="fl"><label>Proveedor</label><input id="fCcompraProv" type="text" placeholder="Opcional" /></div>
+      </div>
+      <div class="items-head"><span><i class="fa-solid fa-boxes-stacked"></i> Productos</span><button type="button" class="btn btn-fill btn-sm" id="btnAddCompraItem"><i class="fa-solid fa-plus"></i> Agregar producto</button></div>
+      <div id="ccompraItems" class="items-list"></div>
+      <div class="items-total"><span>Total</span><input id="fCcompraTotal" type="text" readonly placeholder="S/ 0.00" /></div>
+      <div class="form-grid"><div class="fl full"><label>Nota</label><input id="fCcompraNota" type="text" placeholder="Opcional" /></div></div>
+    </div>
+    <div class="mfoot"><button class="btn btn-ghost" data-close="ovContCompra">Cancelar</button><button class="btn btn-primary" id="btnGuardarContCompra"><i class="fa-solid fa-floppy-disk"></i> Guardar</button></div>
+  </div>
+</div>
+
+<div class="overlay" id="ovContGasto">
+  <div class="modal wide">
+    <div class="mhead"><h3 id="tlContGasto">Nuevo gasto</h3><button class="x" data-close="ovContGasto"><i class="fa-solid fa-xmark"></i></button></div>
+    <div class="mbody">
+      <input type="hidden" id="cgastoId" />
+      <div class="form-grid">
+        <div class="fl"><label>Fecha</label><input id="fCgastoFecha" type="date" /></div>
+        <div class="fl"><label>Documento de referencia</label><input id="fCgastoDoc" type="text" placeholder="RH-050" /></div>
+        <div class="fl"><label>Proveedor</label><input id="fCgastoProv" type="text" placeholder="Opcional" /></div>
+      </div>
+      <div class="items-head"><span><i class="fa-solid fa-screwdriver-wrench"></i> Servicios</span><button type="button" class="btn btn-fill btn-sm" id="btnAddGastoItem"><i class="fa-solid fa-plus"></i> Agregar servicio</button></div>
+      <div id="cgastoItems" class="items-list"></div>
+      <div class="items-total"><span>Total</span><input id="fCgastoTotal" type="text" readonly placeholder="S/ 0.00" /></div>
+      <div class="form-grid"><div class="fl full"><label>Nota</label><input id="fCgastoNota" type="text" placeholder="Opcional" /></div></div>
+    </div>
+    <div class="mfoot"><button class="btn btn-ghost" data-close="ovContGasto">Cancelar</button><button class="btn btn-primary" id="btnGuardarContGasto"><i class="fa-solid fa-floppy-disk"></i> Guardar</button></div>
+  </div>
+</div>
+
+<div class="overlay" id="ovContFactura">
+  <div class="modal">
+    <div class="mhead"><h3 id="tlContFactura">Nueva factura</h3><button class="x" data-close="ovContFactura"><i class="fa-solid fa-xmark"></i></button></div>
+    <div class="mbody">
+      <input type="hidden" id="cfacturaId" />
+      <div class="form-grid">
+        <div class="fl"><label>Fecha</label><input id="fCfacturaFecha" type="date" /></div>
+        <div class="fl"><label>Estado</label><select id="fCfacturaEstado"><option value="Emitida">Emitida</option><option value="Pagada">Pagada</option></select></div>
+        <div class="fl"><label>Cliente</label><select id="fCfacturaCliente"><option value="">— Seleccionar —</option></select></div>
+        <div class="fl"><label>Documento de referencia</label><input id="fCfacturaDoc" type="text" placeholder="F001-000123" /></div>
+        <div class="fl full"><label>Descripción</label><input id="fCfacturaDesc" type="text" placeholder="Concepto facturado" /></div>
+        <div class="fl"><label>Monto</label><input id="fCfacturaMonto" type="number" min="0" step="0.01" placeholder="0.00" /></div>
+        <div class="fl"><label>Impuestos</label><input id="fCfacturaImp" type="number" min="0" step="0.01" placeholder="0.00" /></div>
+        <div class="fl"><label>Total</label><input id="fCfacturaTotal" type="text" readonly placeholder="0.00" /></div>
+      </div>
+    </div>
+    <div class="mfoot"><button class="btn btn-ghost" data-close="ovContFactura">Cancelar</button><button class="btn btn-primary" id="btnGuardarContFactura"><i class="fa-solid fa-floppy-disk"></i> Guardar</button></div>
+  </div>
+</div>
+
+<!-- ======= Recursos Humanos ======= -->
+<div class="overlay" id="ovEmpleado">
+  <div class="modal wide">
+    <div class="mhead"><h3 id="tlEmpleado">Nuevo empleado</h3><button class="x" data-close="ovEmpleado"><i class="fa-solid fa-xmark"></i></button></div>
+    <!-- Pestañas: datos del empleado (RH) · credenciales y rol en el sistema (Usuarios) -->
+    <div class="mtabs" role="tablist" id="empTabs">
+      <button type="button" class="mtab on" role="tab" aria-selected="true" data-emptab="datos"><i class="fa-solid fa-id-card"></i> Datos del empleado</button>
+      <button type="button" class="mtab" role="tab" aria-selected="false" data-emptab="acceso"><i class="fa-solid fa-key"></i> Acceso al sistema <span class="mtab-state" id="empTabEstado">Sin acceso</span></button>
+    </div>
+    <div class="mbody">
+      <input type="hidden" id="empId" />
+      <div class="tabpane on" data-emppane="datos">
+      <div class="emp-foto-row">
+        <div class="emp-foto-prev" id="empFotoPrev"><i class="fa-solid fa-user"></i></div>
+        <div class="emp-foto-actions">
+          <button type="button" class="btn btn-fill btn-sm" id="btnEmpFoto"><i class="fa-solid fa-image"></i> Adjuntar foto</button>
+          <button type="button" class="btn btn-ghost btn-sm" id="btnEmpFotoQuitar"><i class="fa-solid fa-trash"></i> Quitar</button>
+          <input type="file" id="empFotoFile" accept="image/*" hidden />
+        </div>
+      </div>
+      <div class="form-grid">
+        <div class="fl"><label for="fEmpDoc">Documento de identidad</label><input id="fEmpDoc" type="text" placeholder="DNI / CE" /></div>
+        <div class="fl"><label for="fEmpNombre">Nombre y apellido</label><input id="fEmpNombre" type="text" placeholder="Nombre completo" /></div>
+        <div class="fl"><label for="fEmpCorreo">Correo electrónico</label><input id="fEmpCorreo" type="email" autocomplete="off" spellcheck="false" placeholder="nombre@empresa.com" />
+          <span class="field-hint"><i class="fa-solid fa-key"></i> Será su usuario de acceso al sistema.</span></div>
+        <div class="fl"><label for="fEmpTel">Teléfono</label><input id="fEmpTel" type="text" placeholder="Teléfono" /></div>
+        <div class="fl full"><label for="fEmpDir">Dirección</label><input id="fEmpDir" type="text" placeholder="Dirección" /></div>
+        <div class="fl"><label for="fEmpArea">Área de la empresa</label>
+          <select id="fEmpArea">
+            <option value="">— Seleccionar —</option>
+            <option value="Administración">Administración</option>
+            <option value="Contabilidad">Contabilidad</option>
+            <option value="Pre-Producción">Pre-Producción (Realización)</option>
+            <option value="Post-Producción">Post-Producción</option>
+            <option value="Marketing y Social Media">Marketing y Social Media</option>
+            <option value="Sin Área">Sin Área</option>
+          </select>
+          <span class="field-hint"><i class="fa-solid fa-layer-group"></i> Define su módulo de área y los cargos disponibles.</span></div>
+        <div class="fl"><label for="fEmpCargo">Cargo que ocupa</label>
+          <select id="fEmpCargo"><option value="">— Selecciona primero el área —</option></select>
+          <span class="field-hint" id="cargoHint"><i class="fa-solid fa-user-shield"></i> Define su rol y sus accesos en el sistema.</span></div>
+        <div class="fl"><label for="fEmpJefe">Jefe inmediato</label>
+          <select id="fEmpJefe"><option value="">— Sin jefe asignado —</option></select>
+          <span class="field-hint" id="jefeHint"><i class="fa-solid fa-sitemap"></i> Jefes de área con acceso al sistema.</span></div>
+        <div class="fl"><label>Fecha de ingreso</label><input id="fEmpIngreso" type="date" /></div>
+        <div class="fl"><label>Sueldo</label><input id="fEmpSueldo" type="number" min="0" step="0.01" placeholder="0.00" /></div>
+        <div class="fl"><label>Estado</label><select id="fEmpEstado"><option value="Activo">Activo</option><option value="Inactivo">Inactivo</option></select></div>
+      </div>
+
+      <div class="items-head"><span><i class="fa-solid fa-graduation-cap"></i> Estudios realizados</span><button type="button" class="btn btn-fill btn-sm" id="btnAddEstudio"><i class="fa-solid fa-plus"></i> Agregar</button></div>
+      <div id="empEstudios" class="items-list"></div>
+
+      <div class="items-head"><span><i class="fa-solid fa-certificate"></i> Cursos realizados</span><button type="button" class="btn btn-fill btn-sm" id="btnAddCurso"><i class="fa-solid fa-plus"></i> Agregar</button></div>
+      <div id="empCursos" class="items-list"></div>
+
+      <div class="items-head"><span><i class="fa-solid fa-briefcase"></i> Experiencia laboral</span><button type="button" class="btn btn-fill btn-sm" id="btnAddExp"><i class="fa-solid fa-plus"></i> Agregar</button></div>
+      <div id="empExperiencia" class="items-list"></div>
+
+      <div class="form-grid" style="margin-top:14px"><div class="fl full"><label>Observaciones</label><textarea id="fEmpObs" rows="3" placeholder="Notas adicionales"></textarea></div></div>
+      </div>
+
+      <!-- ---------- Pestaña: acceso al sistema ---------- -->
+      <div class="tabpane" data-emppane="acceso">
+        <!-- Empleado sin cuenta: crear credenciales (el usuario es su correo) -->
+        <div id="accNuevo">
+          <label class="acc-switch">
+            <input type="checkbox" id="fAccCrear" />
+            <span class="acc-switch-ui" aria-hidden="true"></span>
+            <span class="acc-switch-txt"><b>Crear acceso al sistema para este empleado</b><span>Ingresará con su correo electrónico y la contraseña que definas. Le enviaremos sus credenciales por correo.</span></span>
+          </label>
+          <div class="acc-form" id="accFormNuevo">
+            <div class="acc-ident" id="accIdent"></div>
+            <div class="form-grid" style="margin-top:14px">
+              <div class="fl"><label for="fAccPass">Contraseña</label>
+                <div class="acc-pass"><input id="fAccPass" type="password" autocomplete="new-password" placeholder="Mínimo 6 caracteres" />
+                  <button type="button" class="btn btn-ghost btn-sm btn-icon" data-verpass="fAccPass" title="Mostrar u ocultar"><i class="fa-solid fa-eye"></i></button>
+                  <button type="button" class="btn btn-ghost btn-sm" id="btnAccGenerar" title="Generar una contraseña segura"><i class="fa-solid fa-wand-magic-sparkles"></i> Generar</button>
+                </div>
+              </div>
+              <div class="fl"><label for="fAccPass2">Confirmar contraseña</label><input id="fAccPass2" type="password" autocomplete="new-password" placeholder="Repite la contraseña" /></div>
+            </div>
+            <p class="lock-note"><i class="fa-solid fa-envelope"></i> Al guardar, el empleado recibe un correo con sus datos registrados, su usuario, su contraseña y un botón para ingresar.</p>
+          </div>
+        </div>
+
+        <!-- Empleado con cuenta vinculada: solo se puede cambiar la contraseña -->
+        <div id="accVinculado" style="display:none">
+          <div class="acc-card" id="accResumen"></div>
+          <div class="acc-ident" id="accIdentEd" style="margin-top:14px"></div>
+          <div class="form-grid" style="margin-top:14px">
+            <div class="fl"><label for="fAccPassEd">Nueva contraseña <span class="muted" style="font-weight:400;text-transform:none">(opcional)</span></label>
+              <div class="acc-pass"><input id="fAccPassEd" type="password" autocomplete="new-password" placeholder="Dejar en blanco para no cambiar" />
+                <button type="button" class="btn btn-ghost btn-sm btn-icon" data-verpass="fAccPassEd" title="Mostrar u ocultar"><i class="fa-solid fa-eye"></i></button>
+              </div>
+            </div>
+          </div>
+          <p class="lock-note"><i class="fa-solid fa-link"></i> El correo, el cargo, el área y el estado de Datos del empleado se aplican a su cuenta al guardar.</p>
+        </div>
+      </div>
+    </div>
+    <div class="mfoot"><button class="btn btn-ghost" data-close="ovEmpleado">Cancelar</button><button class="btn btn-primary" id="btnGuardarEmpleado"><i class="fa-solid fa-floppy-disk"></i> Guardar</button></div>
+  </div>
+</div>
+
+<!-- Clave de acceso de un usuario o cliente (Usuarios / Clientes ▸ Acciones). La clave actual no se puede ver: se guarda cifrada. -->
+<div class="overlay" id="ovClave">
+  <div class="modal">
+    <div class="mhead"><h3><i class="fa-solid fa-key" style="color:var(--key)"></i> Clave de acceso</h3><button class="x" data-close="ovClave"><i class="fa-solid fa-xmark"></i></button></div>
+    <div class="mbody">
+      <div class="acc-card" id="claveUser"></div>
+      <div class="clave-meta" id="claveMeta"></div>
+
+      <div id="claveForm">
+        <div class="clave-lock"><i class="fa-solid fa-lock"></i><span>La clave actual no se puede ver: se guarda cifrada y nadie, ni los administradores, puede leerla. Para devolverle el acceso, asigna una clave nueva.</span></div>
+        <div class="fl">
+          <label for="fClaveNueva">Nueva clave</label>
+          <div class="acc-pass">
+            <input id="fClaveNueva" type="text" autocomplete="new-password" spellcheck="false" autocapitalize="none" placeholder="Mínimo 6 caracteres" />
+            <button type="button" class="btn btn-ghost btn-sm btn-icon" id="btnClaveVer" title="Ocultar o mostrar la clave"><i class="fa-solid fa-eye-slash"></i></button>
+            <button type="button" class="btn btn-ghost btn-sm" id="btnClaveGenerar" title="Generar una clave segura"><i class="fa-solid fa-wand-magic-sparkles"></i> Generar</button>
+          </div>
+          <span class="field-hint" id="claveHint"><i class="fa-solid fa-circle-info"></i> Mínimo 6 caracteres, sin espacios.</span>
+        </div>
+        <label class="chk clave-correo" id="claveCorreoLbl"><input type="checkbox" id="fClaveCorreo" /> <span id="claveCorreoTxt">Enviar la nueva clave por correo</span></label>
+        <p class="lock-note"><i class="fa-solid fa-right-from-bracket"></i> Al restablecerla se cierran las sesiones abiertas de esta persona.</p>
+      </div>
+
+      <div id="claveResultado" style="display:none">
+        <div class="cred-mail" id="claveMail"></div>
+        <div class="cred-box" id="claveBox"></div>
+        <p class="lock-note"><i class="fa-solid fa-triangle-exclamation" style="color:var(--warn)"></i> Es la única vez que se muestra esta clave. La persona puede cambiarla luego desde Mi perfil.</p>
+      </div>
+    </div>
+    <div class="mfoot" id="claveFootForm"><button class="btn btn-ghost" data-close="ovClave">Cancelar</button><button class="btn btn-primary" id="btnClaveRestablecer"><i class="fa-solid fa-rotate"></i> Restablecer clave</button></div>
+    <div class="mfoot" id="claveFootOk" style="display:none"><button class="btn btn-ghost" id="btnClaveCopiar"><i class="fa-regular fa-copy"></i> Copiar credenciales</button><button class="btn btn-primary" data-close="ovClave">Listo</button></div>
+  </div>
+</div>
+
+<!-- Credenciales recién creadas para un empleado (se muestran una sola vez) -->
+<div class="overlay" id="ovCredenciales">
+  <div class="modal">
+    <div class="mhead"><h3><i class="fa-solid fa-key" style="color:var(--key)"></i> Acceso creado</h3><button class="x" data-close="ovCredenciales"><i class="fa-solid fa-xmark"></i></button></div>
+    <div class="mbody">
+      <p class="muted" style="font-size:.88rem;margin-bottom:14px;color:var(--ink-soft)" id="credIntro">Entrega estas credenciales al empleado.</p>
+      <div class="cred-mail" id="credMail"></div>
+      <div class="cred-box" id="credBox"></div>
+      <p class="lock-note"><i class="fa-solid fa-triangle-exclamation" style="color:var(--warn)"></i> Esta es la única vez que se muestra la contraseña. El empleado puede cambiarla luego desde Mi perfil.</p>
+    </div>
+    <div class="mfoot"><button class="btn btn-ghost" id="btnCopiarCred"><i class="fa-regular fa-copy"></i> Copiar credenciales</button><button class="btn btn-primary" data-close="ovCredenciales">Listo</button></div>
+  </div>
+</div>
+
+<div class="overlay" id="ovEmpleadoDet">
+  <div class="modal wide">
+    <div class="mhead"><h3 id="tlEmpleadoDet">Ficha del empleado</h3><button class="x" data-close="ovEmpleadoDet"><i class="fa-solid fa-xmark"></i></button></div>
+    <div class="mbody" id="bodyEmpleadoDet"></div>
+    <div class="mfoot"><button class="btn btn-ghost" data-close="ovEmpleadoDet">Cerrar</button></div>
+  </div>
+</div>
+  </div>
+
+  <!-- ============================ TOASTS =========================== -->
+  <div id="toasts"></div>
+
+  <!-- ============================ LÓGICA =========================== -->
+  <script src="js/config.js?v=202612182101"></script>
+  <script src="js/api.js?v=202612182101"></script>
+  <script>window.__APP_SRC__ = 'js/app.js?v=202612182101'; window.__APP_VERSION__ = '202612182101';</script>
+  <script src="js/arranque.js?v=202612182101"></script>
+</body>
+</html>
