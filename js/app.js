@@ -1,4 +1,4 @@
-/* Generado por construir.js · 202612182101 — no editar a mano: se regenera desde Script.html */
+/* Generado por construir.js · 202612182112 — no editar a mano: se regenera desde Script.html */
 (function () {
   if (document.readyState === 'loading') return;
   var orig = document.addEventListener;

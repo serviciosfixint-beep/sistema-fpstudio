@@ -2,6 +2,7 @@
   "name": "FP Studio · Plataforma",
   "short_name": "FP Studio",
   "description": "Plataforma de producción audiovisual y marketing",
+  "id": "./",
   "lang": "es",
   "start_url": "./",
   "scope": "./",

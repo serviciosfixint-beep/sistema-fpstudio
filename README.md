@@ -17,6 +17,7 @@ Google Drive, y se leen y escriben a través de la **API JSON de Apps Script** (
 | `js/app.js` | Lógica de la interfaz (generado desde Script; `gr()` usa la API) |
 | `js/config.js` | **URL de la API** (`/exec` de la implementación de Apps Script) |
 | `js/api.js` | Cliente de la API (POST `text/plain`, sin consulta previa de CORS) |
+| `js/instalar.js` | Botón «Instalar app» (Chrome/Edge/Android) y guía para iPhone/iPad |
 | `js/arranque.js` | Carga la configuración pública, luego la app; registra el service worker |
 | `sw.js`, `manifest.webmanifest`, `iconos/` | App instalable (PWA) |
 

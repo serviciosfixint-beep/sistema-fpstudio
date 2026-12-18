@@ -3,9 +3,9 @@
      Así cada publicación nueva se ve al abrir la app, y sin internet al menos abre la interfaz.
    - Librerías y tipografías de CDN: copia guardada con actualización en segundo plano.
    - La API de Apps Script y las subidas a Drive NUNCA pasan por la caché (son POST / otros dominios). */
-var VERSION = '202612182101';
+var VERSION = '202612182112';
 var CACHE = 'fpstudio-' + VERSION;
-var NUCLEO = ['./', 'index.html', 'css/estilos.css', 'js/config.js', 'js/api.js', 'js/arranque.js', 'js/app.js',
+var NUCLEO = ['./', 'index.html', 'css/estilos.css', 'js/config.js', 'js/api.js', 'js/arranque.js', 'js/instalar.js', 'js/app.js',
   'manifest.webmanifest', 'iconos/icon-192.png', 'iconos/icon-512.png'];
 var CDN = /^https:\/\/(cdn\.jsdelivr\.net|cdnjs\.cloudflare\.com|fonts\.googleapis\.com|fonts\.gstatic\.com)\//;
 
